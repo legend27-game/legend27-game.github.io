@@ -2285,7 +2285,9 @@ function accountScreen(){
   if(error){el.innerHTML='<span class="auth-status-dot"></span><span>تعذر قراءة حالة الحساب</span>';return}
   if(u&&!u.is_anonymous){
    const meta=u.user_metadata||{};
-   const displayName=meta.full_name||meta.name||meta.display_name||D.name||'لاعب';
+   const accountName=String(meta.full_name||meta.name||meta.display_name||'').trim();
+   const displayName=accountName||D.name||'لاعب';
+   if(accountName&&D.name!==accountName){D.name=accountName.slice(0,24);save();try{await getSb().rpc('legend27_save_progress',{p_display_name:D.name,p_progress:cloudProgressSnapshot()})}catch(e){console.warn('Account name sync deferred',e?.message||e)}}
    let avatar=meta.custom_avatar_url||meta.avatar_url||meta.picture||meta.photo_url||D.profileAvatar||'';
    try{const {data:profile}=await getSb().from('player_profiles').select('avatar_url').eq('user_id',u.id).maybeSingle();avatar=profile?.avatar_url||avatar}catch(_){}
    D.profileAvatar=avatar;save();
