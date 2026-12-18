@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.154">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.155">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
@@ -1699,7 +1699,7 @@ const card=id=>{const m=MODES.find(x=>x[0]===id),f=HOME_FEATURED[id]||[];let tag
   }
  };checkAch();refreshHomeAvatar();
 }
-function startMode(m){const cfg=window.LEGEND27_REMOTE_SETTINGS||{};const gates={round:'allow_quick_round',survival:'allow_survival',ta:'allow_time_attack',daily:'allow_daily_challenge',duel:'allow_local_duel',rooms:'allow_online_rooms',match:'allow_random_matchmaking',guess:'allow_player_guess',pen:'allow_penalty_shootout',keeper:'allow_goalkeeper_mode'};if(gates[m]&&cfg[gates[m]]===false)return toast('الوضع ده متوقف حاليًا من إدارة اللعبة');({round:pickCat,survival:()=>run({mode:'survival',cat:'ALL'}),ta:()=>run({mode:'ta',cat:'ALL'}),daily:startDaily,duel:()=>showGameSettings('duel'),rooms:friendRooms,match:randomMatchMenu,guess:startPlayerGuess,pen:penalty,keeper:startKeeperMode,coach:()=>startCoachChallenge(false)})[m]()}
+function startMode(m){const cfg=window.LEGEND27_REMOTE_SETTINGS||{};const gates={round:'allow_quick_round',survival:'allow_survival',ta:'allow_time_attack',daily:'allow_daily_challenge',duel:'allow_local_duel',rooms:'allow_online_rooms',match:'allow_random_matchmaking',guess:'allow_player_guess',pen:'allow_penalty_shootout',keeper:'allow_goalkeeper_mode'};if(gates[m]&&cfg[gates[m]]===false)return toast('الوضع ده متوقف حاليًا من إدارة اللعبة');({round:pickCat,survival:()=>run({mode:'survival',cat:'ALL'}),ta:()=>run({mode:'ta',cat:'ALL'}),daily:startDaily,duel:()=>showGameSettings('duel'),rooms:friendRooms,match:randomMatchMenu,guess:startPlayerGuess,pen:penalty,keeper:startKeeperMode,coach:()=>{try{startCoachChallenge(false)}catch(e){console.error('LEGEND27 Coach Challenge failed to open',e);toast('تعذر فتح طور المدرب: '+(e?.message||'خطأ غير متوقع'))}}})[m]()}
 
 /* ===== COACH CHALLENGE: طور تحدي المدرب ===== */
 const COACH_FORMATIONS=[
@@ -1735,7 +1735,7 @@ function coachDefaultManager(){
  const names=['حارس الفريق','عمر سامي','أحمد نادر','محمود ربيع','كريم عادل','يوسف علي','زياد حسن','آدم محمد','سيف خالد','علي محمود','مروان سمير','حارس بديل','مدافع بديل','مدافع شاب','لاعب وسط','صانع لعب','جناح بديل','مهاجم بديل'];
  return {
   identity:{clubName:club,managerName:D.name||'المدرب',logo:'⚽',primary:'#bfff36',secondary:'#202a24',stadiumName:'ملعب الأساطير',celebration:'🏆',title:'مدرب جديد'},
-  contract:{club,seasons:1,salary:8},budget:100,players:18,
+  contract:{club,seasons:1,salary:8},season:{name:'الموسم الأول',played:0,wins:0,draws:0,losses:0},budget:100,players:18,
   squad:roles.map((role,i)=>({name:names[i],role,rating:i<11?68:62,fitness:100})),
   attack:6,defence:6,fitness:6,fatigue:0,morale:70,fanTrust:65,boardTrust:65,reputation:0,
   tacticalStyle:'balanced',trainingCount:0,pressCount:0,pressChoice:0,lockerTalks:0,
@@ -1756,6 +1756,7 @@ function coachData(){
   c.manager={...base,...m,
    identity:{...base.identity,...(m.identity&&typeof m.identity==='object'?m.identity:{})},
    contract:{...base.contract,...(m.contract&&typeof m.contract==='object'?m.contract:{})},
+   season:{...base.season,...(m.season&&typeof m.season==='object'?m.season:{})},
    facilities:{...base.facilities,...(m.facilities&&typeof m.facilities==='object'?m.facilities:{})},
    goldenStats:{...base.goldenStats,...(m.goldenStats&&typeof m.goldenStats==='object'?m.goldenStats:{})}
   };
