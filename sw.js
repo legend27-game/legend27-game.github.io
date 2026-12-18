@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-150-google-oauth-callback';
+const CACHE_NAME = 'legend27-v5-151-google-oauth-single-start';
 
 const APP_SHELL = [
   './manifest.webmanifest',
