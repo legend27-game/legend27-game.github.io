@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.152">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.153">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
 <script>(function(){try{var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));var recovery=q.get('type')==='recovery'||h.get('type')==='recovery';if(recovery){location.replace(location.origin+location.pathname.replace(/\/$/,'')+'/owner/'+location.search+location.hash)}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" media="print" onload="this.media='all'">
 <title>LEGEND 27 | اصنع أسطورتك الكروية</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/webp" href="logo.webp"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#111514;--card:#202825;--line:#35413b;--txt:#e8ece9;--mut:#929c96;--acc:#bfff36;--gold:#aab3ad;--bad:#ff7373;--ok:#bfff36;--glow:#1b2420;--opt:#252f2a;--okbg:#34452d;--nobg:#512b2b;--secbg:#29332e;--barbg:#151b18;--stripe:#ffffff0d;--shade:#000a;--nav:#171e1a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1728,6 +1729,51 @@ const COACH_EVENTS=[
  {title:'فرصة مرتدة خطيرة',text:'المنافس يترك مساحات خلف دفاعه عند التقدم؛ راقب التحولات السريعة.'}
 ];
 const COACH_RANKS=[{xp:0,name:'مدرب هاوٍ',icon:'🥉'},{xp:250,name:'مدرب واعد',icon:'📋'},{xp:700,name:'مدرب محترف',icon:'🎖️'},{xp:1400,name:'مدرب نخبة',icon:'🏆'},{xp:2500,name:'أسطورة التدريب',icon:'👑'}];
+function coachDefaultManager(){
+ const club='نادي الأساطير';
+ const roles=['حارس مرمى','ظهير أيمن','قلب دفاع','قلب دفاع','ظهير أيسر','وسط دفاعي','وسط','وسط هجومي','جناح أيمن','مهاجم','جناح أيسر','حارس مرمى','مدافع','مدافع','وسط','وسط','جناح','مهاجم'];
+ const names=['حارس الفريق','عمر سامي','أحمد نادر','محمود ربيع','كريم عادل','يوسف علي','زياد حسن','آدم محمد','سيف خالد','علي محمود','مروان سمير','حارس بديل','مدافع بديل','مدافع شاب','لاعب وسط','صانع لعب','جناح بديل','مهاجم بديل'];
+ return {
+  identity:{clubName:club,managerName:D.name||'المدرب',logo:'⚽',primary:'#bfff36',secondary:'#202a24',stadiumName:'ملعب الأساطير',celebration:'🏆',title:'مدرب جديد'},
+  contract:{club,seasons:1,salary:8},budget:100,players:18,
+  squad:roles.map((role,i)=>({name:names[i],role,rating:i<11?68:62,fitness:100})),
+  attack:6,defence:6,fitness:6,fatigue:0,morale:70,fanTrust:65,boardTrust:65,reputation:0,
+  tacticalStyle:'balanced',trainingCount:0,pressCount:0,pressChoice:0,lockerTalks:0,
+  transfers:[],scouted:[],offers:[],careerClubs:[],managerTrophies:[],matchHistory:[],
+  facilities:{stadium:1,academy:1,training:1},cupPoints:0,cupStage:0,youth:[],
+  eventHistory:[],eventWeek:'',domesticLeague:null,domesticLeagueHistory:[],
+  domesticSeasonNumber:1,careerDivision:4,careerGroup:0,tierDirectory:null,
+  goldenStats:{played:0,wins:0,losses:0,draws:0}
+ };
+}
+function coachData(){
+ if(!D.coachChallenge||typeof D.coachChallenge!=='object'||Array.isArray(D.coachChallenge))D.coachChallenge={};
+ const c=D.coachChallenge;
+ const base=coachDefaultManager();
+ if(!c.manager||typeof c.manager!=='object'||Array.isArray(c.manager))c.manager=base;
+ else{
+  const m=c.manager;
+  c.manager={...base,...m,
+   identity:{...base.identity,...(m.identity&&typeof m.identity==='object'?m.identity:{})},
+   contract:{...base.contract,...(m.contract&&typeof m.contract==='object'?m.contract:{})},
+   facilities:{...base.facilities,...(m.facilities&&typeof m.facilities==='object'?m.facilities:{})},
+   goldenStats:{...base.goldenStats,...(m.goldenStats&&typeof m.goldenStats==='object'?m.goldenStats:{})}
+  };
+ }
+ const m=c.manager;
+ for(const k of ['squad','transfers','scouted','offers','careerClubs','managerTrophies','matchHistory','youth','eventHistory','domesticLeagueHistory'])if(!Array.isArray(m[k]))m[k]=base[k]||[];
+ if(!m.squad.length)m.squad=base.squad;
+ if(!c.analytics||typeof c.analytics!=='object'||Array.isArray(c.analytics))c.analytics={answered:0,correct:0,wrong:[],categories:{},weeks:{}};
+ const a=c.analytics;
+ a.answered=Math.max(0,Number(a.answered)||0);a.correct=Math.max(0,Number(a.correct)||0);
+ if(!Array.isArray(a.wrong))a.wrong=[];if(!a.categories||typeof a.categories!=='object')a.categories={};if(!a.weeks||typeof a.weeks!=='object')a.weeks={};
+ c.careerXP=Math.max(0,Number(c.careerXP)||0);c.totalPoints=Math.max(0,Number(c.totalPoints)||0);
+ if(!c.league||typeof c.league!=='object')c.league={season:seasonKey(),points:0,played:0,wins:0,draws:0,losses:0};
+ if(!Array.isArray(c.history))c.history=[];if(!Array.isArray(c.unlocked))c.unlocked=[];
+ if(!Number.isFinite(Number(c.best)))c.best=0;if(!Number.isFinite(Number(c.completed)))c.completed=0;
+ return c;
+}
+
 let coachRun=null;
 function coachRank(xp){return [...COACH_RANKS].reverse().find(x=>xp>=x.xp)||COACH_RANKS[0]}
 function coachEventWeek(){const d=new Date(),y=d.getUTCFullYear(),start=new Date(Date.UTC(y,0,1));return y+'-W'+String(Math.ceil((((d-start)/86400000)+start.getUTCDay()+1)/7)).padStart(2,'0')}
