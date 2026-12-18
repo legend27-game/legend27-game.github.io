@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'legend27-v5-136-coach-icon-fix';
+const CACHE_NAME = 'legend27-v5-137-sw-update';
 
 const APP_SHELL = [
   './manifest.webmanifest',
@@ -9,21 +9,34 @@ const APP_SHELL = [
 ];
 
 const ROOT = new URL('./', self.location).pathname;
-const INDEX = './index.html';
+const INDEX = ROOT + 'index.html';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    await cache.addAll(
-      APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))
+    // Cache optional app-shell files without failing installation.
+    await Promise.all(
+      APP_SHELL.map(async (url) => {
+        try {
+          const response = await fetch(url, { cache: 'reload' });
+          if (response.ok && !response.redirected) {
+            await cache.put(url, response);
+          }
+        } catch (error) {
+          // Optional file unavailable.
+        }
+      })
     );
 
-    const page = await fetch('./', { cache: 'reload' });
+    // The main application page is required.
+    const page = await fetch(ROOT, { cache: 'no-store' });
 
-    if (!page.ok) throw new Error('index ' + page.status);
+    if (!page.ok || page.redirected) {
+      throw new Error('Unable to load app page');
+    }
 
-    await cache.put(INDEX, page);
+    await cache.put(INDEX, page.clone());
     await self.skipWaiting();
   })());
 });
@@ -35,7 +48,8 @@ self.addEventListener('activate', (event) => {
     await Promise.all(
       keys
         .filter((key) =>
-          key.startsWith('legend27-') && key !== CACHE_NAME
+          key.startsWith('legend27-') &&
+          key !== CACHE_NAME
         )
         .map((key) => caches.delete(key))
     );
@@ -44,43 +58,86 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-function cacheFirstThenUpdate(event, key, url) {
-  const cached = caches.open(CACHE_NAME)
-    .then((cache) => cache.match(key));
+function isExcludedRequest(url) {
+  const path = url.pathname;
 
-  const fresh = (async () => {
-    const response = await fetch(url, { cache: 'no-cache' });
-
-    if (response.ok && !response.redirected) {
-      const cache = await caches.open(CACHE_NAME);
-      await cache.put(key, response.clone()).catch(() => {});
-    }
-
-    return response;
-  })();
-
-  event.waitUntil(fresh.catch(() => {}));
-
-  event.respondWith(
-    (async () => (await cached) || fresh)()
+  return (
+    path === ROOT + 'owner' ||
+    path.startsWith(ROOT + 'owner/') ||
+    path.includes('/api/') ||
+    path.includes('/auth/') ||
+    path.includes('/rest/') ||
+    path.includes('/functions/') ||
+    path.includes('/storage/')
   );
 }
 
-// Navigation documents are network-first.
-function networkFirstNavigation(event, key, url) {
+function isStaticAsset(request, url) {
+  const destination = request.destination;
+
+  if (
+    ['script', 'style', 'image', 'font', 'manifest'].includes(destination)
+  ) {
+    return true;
+  }
+
+  return /\.(js|css|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|webmanifest)$/i
+    .test(url.pathname);
+}
+
+// Network-first for application navigation.
+function networkFirstNavigation(event) {
   event.respondWith((async () => {
     try {
-      const response = await fetch(url, { cache: 'no-store' });
+      const response = await fetch(event.request, {
+        cache: 'no-store'
+      });
 
       if (response.ok && !response.redirected) {
         const cache = await caches.open(CACHE_NAME);
-        await cache.put(key, response.clone()).catch(() => {});
+        await cache.put(INDEX, response.clone()).catch(() => {});
       }
 
       return response;
     } catch (error) {
       const cache = await caches.open(CACHE_NAME);
-      return (await cache.match(key)) || Response.error();
+
+      return (
+        await cache.match(INDEX) ||
+        await cache.match(ROOT) ||
+        Response.error()
+      );
+    }
+  })());
+}
+
+// Cache-first for static files, with background update.
+function cacheFirstThenUpdate(event, request) {
+  const update = (async () => {
+    const response = await fetch(request, {
+      cache: 'no-cache'
+    });
+
+    if (response.ok && !response.redirected) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone()).catch(() => {});
+    }
+
+    return response;
+  })();
+
+  event.waitUntil(update.catch(() => {}));
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+
+    if (cached) return cached;
+
+    try {
+      return await update;
+    } catch (error) {
+      return Response.error();
     }
   })());
 }
@@ -94,24 +151,14 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith(ROOT + 'owner')) return;
+  if (isExcludedRequest(url)) return;
 
   if (request.mode === 'navigate') {
-    if (
-      url.pathname === ROOT ||
-      url.pathname === ROOT + 'index.html'
-    ) {
-      networkFirstNavigation(event, INDEX, ROOT);
-    } else {
-      event.respondWith(
-        fetch(request).catch(async () =>
-          (await caches.match(request)) || Response.error()
-        )
-      );
-    }
-
+    networkFirstNavigation(event);
     return;
   }
 
-  cacheFirstThenUpdate(event, request, request);
+  if (isStaticAsset(request, url)) {
+    cacheFirstThenUpdate(event, request);
+  }
 });
