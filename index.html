@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.155">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.156">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
@@ -555,6 +555,9 @@ button,.pill,.chip{max-width:100%;min-width:0}
 
 /* v5.146 — clearer match report and event timeline */
 .coach-match-timeline{display:grid;gap:5px;margin:8px 0 14px}.coach-match-timeline .coach-report{align-items:center}.coach-match-timeline .coach-report>b{min-width:38px;color:var(--acc);direction:ltr;text-align:center}.coach-match-timeline .coach-report>span{flex:1}.coach-panel h4{margin:16px 0 8px;color:var(--txt)}
+
+/* v5.156 Career transfer market */
+.coach-transfer-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.coach-transfer-summary>div{padding:12px 8px;border:1px solid var(--line);border-radius:13px;background:var(--secbg);text-align:center}.coach-transfer-summary small,.coach-transfer-summary b{display:block}.coach-transfer-summary small{font-size:10px;color:var(--mut)}.coach-transfer-summary b{font-size:14px;margin-top:4px}.coach-transfer-card{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--secbg);min-width:0}.coach-transfer-avatar{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:#bfff3618;font-size:22px}.coach-transfer-info{flex:1;min-width:0}.coach-transfer-info b,.coach-transfer-info small{display:block;overflow-wrap:anywhere}.coach-transfer-info b{font-size:13px}.coach-transfer-info small{font-size:10px;color:var(--mut)}.coach-transfer-action button{padding:8px 12px;font-size:11px;white-space:nowrap}.coach-transfer-action{flex:none}
 </style><style>.cfg-count.active,.cfg-time.active,.cfg-diff.active{border-color:var(--accent)!important;background:var(--accent)!important;color:#101510!important;font-weight:1000;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 28%,transparent)}
 /* LEGEND 27 • polish & accessibility upgrade */
 :root{scroll-behavior:smooth}
@@ -1898,13 +1901,27 @@ function coachAnalyticsMarkup(){
 }
 
 function coachOpenManagementDetail(page){coachRun.phase='management-detail';coachRun.managementPage=page;coachPersist();coachRender()}
+function coachTransferMarketMarkup(m){
+ const market=[
+  {id:'tm01',name:'مهاجم واعد',role:'مهاجم',rating:76,age:22,value:34,wage:3},
+  {id:'tm02',name:'صانع لعب',role:'وسط',rating:79,age:25,value:42,wage:4},
+  {id:'tm03',name:'قلب دفاع قوي',role:'قلب دفاع',rating:77,age:27,value:36,wage:3},
+  {id:'tm04',name:'جناح سريع',role:'جناح',rating:75,age:21,value:30,wage:2},
+  {id:'tm05',name:'حارس مخضرم',role:'حارس مرمى',rating:80,age:29,value:38,wage:4},
+  {id:'tm06',name:'محور ارتكاز',role:'وسط دفاعي',rating:78,age:24,value:40,wage:3}
+ ];
+ const owned=new Set((m.transfers||[]).filter(x=>x.marketId).map(x=>x.marketId));
+ const offers=market.map((p,i)=>{const signed=owned.has(p.id);return `<article class="coach-transfer-card"><div class="coach-transfer-avatar">${p.role==='مهاجم'?'⚽':p.role==='حارس مرمى'?'🧤':p.role.includes('دفاع')?'🛡️':'🎯'}</div><div class="coach-transfer-info"><b>${p.name}</b><small>${p.role} • ${p.age} سنة • تقييم ${p.rating}</small><small>القيمة ${p.value}M • راتب ${p.wage}M</small></div><div class="coach-transfer-action">${signed?'<span class="mini">تم التعاقد</span>':`<button class="sec" data-coach-detail-action="buy:${i}">شراء</button>`}</div></article>`}).join('');
+ const squad=(m.squad||[]).map((p,i)=>`<article class="coach-transfer-card"><div class="coach-transfer-avatar">👤</div><div class="coach-transfer-info"><b>${coachEscape(p.name||'لاعب')}</b><small>${coachEscape(p.role||'لاعب')} • تقييم ${Number(p.rating)||60}</small></div><div class="coach-transfer-action">${m.squad.length>11?`<button class="sec" data-coach-detail-action="sell:${i}">بيع</button>`:'<span class="mini">الحد الأدنى للفريق</span>'}</div></article>`).join('');
+ return `<div class="coach-transfer-summary"><div><small>ميزانية الانتقالات</small><b>💰 ${m.budget}M</b></div><div><small>قائمة الفريق</small><b>👥 ${m.squad.length} لاعب</b></div><div><small>الصفقات</small><b>🔄 ${m.transfers.length}</b></div></div><h3 class="coach-group-title">اللاعبون المتاحون</h3><p class="muted">قائمة لاعبين خيالية داخل اللعبة. اختر صفقة تناسب ميزانيتك واحتياجات الفريق.</p>${offers}<h3 class="coach-group-title">قائمة فريقك • بيع لاعب</h3>${squad}`;
+}
 function coachManagementDetailMarkup(page,m,r){
  const titles={transfer:'سوق الانتقالات',training:'مركز التدريب',recovery:'الاستشفاء والراحة',press:'المؤتمر الصحفي',fans:'جماهير النادي',board:'مجلس الإدارة',tactics:'غرفة الخطط التكتيكية',scouting:'كشافة المواهب',locker:'غرفة الملابس',simulation:'محاكاة مباراة',history:'قاعة تاريخ المدرب',facilities:'منشآت النادي',contracts:'عقود وعروض الأندية',season:'الموسم والدوري',squad:'قائمة الفريق والتشكيلة',youth:'أكاديمية الناشئين',presschoices:'التصريحات الإعلامية',careerlog:'سجل المسيرة',seasonEvent:'أحداث الموسم',reputation:'سمعة المدرب',cups:'بطولة الكأس'};
  const title=titles[page]||'إدارة النادي';
  const stat=(a,b)=>`<div class="coach-report"><span>${a}</span><b>${b}</b></div>`;
  const action=(a,label)=>`<button class="sec" data-coach-detail-action="${a}">${label}</button>`;
  let body='';
- if(page==='transfer') body=stat('الميزانية',m.budget+'M')+stat('عدد الصفقات',m.transfers.length)+stat('قائمة الانتقالات',m.transfers.slice(-6).map(x=>x.role+' • '+x.cost+'M').join('، ')||'لا توجد صفقات')+action('transfer','ضم لاعب جديد • 25M');
+ if(page==='transfer') body=coachTransferMarketMarkup(m)+stat('آخر الصفقات',m.transfers.slice(-6).map(x=>(x.name||x.role)+' • '+(x.cost||0)+'M').join('، ')||'لا توجد صفقات بعد');
  else if(page==='training') body=stat('الهجوم',m.attack+'/10')+stat('الدفاع',m.defence+'/10')+stat('اللياقة',m.fitness+'/10')+stat('إرهاق الفريق',m.fatigue+'%')+action('training','تنفيذ حصة تدريب');
  else if(page==='recovery') body=stat('إرهاق الفريق',m.fatigue+'%')+stat('المعنويات',m.morale+'%')+action('recovery','تنفيذ حصة استشفاء');
  else if(page==='press'||page==='presschoices') body=stat('المؤتمرات المنفذة',m.pressCount)+stat('المعنويات',m.morale+'%')+stat('رضا الجماهير',m.fanTrust+'%')+action('presschoices','اختيار تصريح إعلامي')+action('press','مؤتمر صحفي إيجابي');
@@ -1929,7 +1946,9 @@ function coachManagementDetailAction(act){
  const m=coachData().manager,r=coachRun;let msg='';
  if(act.startsWith('tactic:')){m.tacticalStyle=act.split(':')[1];msg='تم اعتماد الخطة التكتيكية الجديدة.'}
  else if(act==='back'){r.phase='setup';r.managementPage=null;coachPersist();coachRender();return}
- else if(act==='transfer'){if(m.budget<25){toast('الميزانية لا تكفي لإتمام الصفقة');return}m.budget-=25;m.players++;m.transfers.push({role:['مهاجم','وسط','مدافع','حارس'][m.players%4],cost:25,date:Date.now()});m.boardTrust=Math.min(100,m.boardTrust+2);msg='تم ضم لاعب جديد مقابل 25M.'}
+ else if(act.startsWith('buy:')){const market=[{id:'tm01',name:'مهاجم واعد',role:'مهاجم',rating:76,age:22,value:34,wage:3},{id:'tm02',name:'صانع لعب',role:'وسط',rating:79,age:25,value:42,wage:4},{id:'tm03',name:'قلب دفاع قوي',role:'قلب دفاع',rating:77,age:27,value:36,wage:3},{id:'tm04',name:'جناح سريع',role:'جناح',rating:75,age:21,value:30,wage:2},{id:'tm05',name:'حارس مخضرم',role:'حارس مرمى',rating:80,age:29,value:38,wage:4},{id:'tm06',name:'محور ارتكاز',role:'وسط دفاعي',rating:78,age:24,value:40,wage:3}],p=market[Number(act.split(':')[1])];if(!p)return;if((m.transfers||[]).some(x=>x.marketId===p.id)){toast('هذا اللاعب انضم لفريقك بالفعل');return}if(m.budget<p.value){toast('الميزانية لا تكفي • تحتاج '+p.value+'M');return}m.budget-=p.value;m.squad.push({name:p.name,role:p.role,rating:p.rating,fitness:100,age:p.age,wage:p.wage,marketId:p.id});m.players=m.squad.length;m.transfers.push({marketId:p.id,name:p.name,role:p.role,cost:p.value,date:Date.now(),type:'buy'});m.boardTrust=Math.min(100,m.boardTrust+1);msg='تم التعاقد مع '+p.name+' مقابل '+p.value+'M.'}
+ else if(act.startsWith('sell:')){const i=Number(act.split(':')[1]),p=m.squad[i];if(!p||m.squad.length<=11){toast('لا يمكن تقليل قائمة الفريق عن 11 لاعبًا');return}const fee=Math.max(5,Math.round((Number(p.rating)||60)*.38));m.squad.splice(i,1);m.budget+=fee;m.players=m.squad.length;m.transfers.push({name:p.name,role:p.role,cost:fee,date:Date.now(),type:'sell'});msg='تم بيع '+p.name+' مقابل '+fee+'M.'}
+ else if(act==='transfer'){coachOpenManagementDetail('transfer');return;}
  else if(act==='training'){const k=['attack','defence','fitness'][m.trainingCount%3];m[k]=Math.min(10,m[k]+1);m.trainingCount++;m.fatigue=Math.min(100,m.fatigue+9);m.morale=Math.min(100,m.morale+2);msg='اكتملت حصة التدريب.'}
  else if(act==='recovery'){m.fatigue=Math.max(0,m.fatigue-22);m.morale=Math.min(100,m.morale+1);msg='اكتملت حصة الاستشفاء.'}
  else if(act==='press'){m.pressCount++;m.morale=Math.min(100,m.morale+5);m.fanTrust=Math.min(100,m.fanTrust+2);msg='تم عقد المؤتمر الصحفي.'}
