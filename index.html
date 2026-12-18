@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.148">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.149">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f17">
 <script>(function(){try{var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));var recovery=q.get('type')==='recovery'||h.get('type')==='recovery'||q.has('code')||h.has('access_token')&&h.get('type')==='recovery';if(recovery){location.replace(location.origin+location.pathname.replace(/\/$/,'')+'/owner/'+location.search+location.hash)}}catch(e){}})();</script>
@@ -2286,8 +2286,8 @@ function accountScreen(){
   if(u&&!u.is_anonymous){
    const meta=u.user_metadata||{};
    const accountName=String(meta.full_name||meta.name||meta.display_name||'').trim();
-   const displayName=accountName||D.name||'لاعب';
-   if(accountName&&D.name!==accountName){D.name=accountName.slice(0,24);save();try{await getSb().rpc('legend27_save_progress',{p_display_name:D.name,p_progress:cloudProgressSnapshot()})}catch(e){console.warn('Account name sync deferred',e?.message||e)}}
+   // Keep the player's chosen in-game profile name; Google metadata is identity data only.
+   const displayName=D.name||accountName||'لاعب';
    let avatar=meta.custom_avatar_url||meta.avatar_url||meta.picture||meta.photo_url||D.profileAvatar||'';
    try{const {data:profile}=await getSb().from('player_profiles').select('avatar_url').eq('user_id',u.id).maybeSingle();avatar=profile?.avatar_url||avatar}catch(_){}
    D.profileAvatar=avatar;save();
