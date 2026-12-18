@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-147-sw-update';
+const CACHE_NAME = 'legend27-v5-148-auth-redirect';
 
 const APP_SHELL = [
   './manifest.webmanifest',
