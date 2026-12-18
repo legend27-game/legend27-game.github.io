@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-152-clean-logout';
+const CACHE_NAME = 'legend27-v5-153-coach-brand-fix';
 
 const APP_SHELL = [
   './manifest.webmanifest',
