@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.151">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.152">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f17">
 <script>(function(){try{var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));var recovery=q.get('type')==='recovery'||h.get('type')==='recovery';if(recovery){location.replace(location.origin+location.pathname.replace(/\/$/,'')+'/owner/'+location.search+location.hash)}}catch(e){}})();</script>
@@ -2235,6 +2235,28 @@ async function syncPlayerCloud(preferLocal=false){
   return true;
  }finally{cloudSyncing=false;if(cloudSavePending){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(flushCloudSave,500)}}
 }
+async function logoutToCleanGuest(){
+ clearTimeout(cloudSaveTimer);
+ cloudSavePending=false;
+ cloudSaveRunning=false;
+ cloudSyncing=false;
+ cloudWalletActive=false;
+ const client=getSb();
+ const {error}=await client.auth.signOut({scope:'local'});
+ if(error)throw error;
+ // Remove only this device's player cache and user-scoped local metadata.
+ [KEY,NOTICE_KEY,FRIEND_META_KEY,'legend27_uid'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});
+ knownUid=null;
+ try{
+  await new Promise((resolve,reject)=>{
+   const req=indexedDB.deleteDatabase('legend27-local-backup');
+   req.onsuccess=resolve;
+   req.onerror=()=>reject(req.error||new Error('تعذر تنظيف النسخة المحلية الاحتياطية'));
+   req.onblocked=resolve;
+  });
+ }catch(e){console.warn('Local backup cleanup deferred',e)}
+ location.reload();
+}
 async function cropAvatarImage(file){
  const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة'));reader.onload=()=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('ملف الصورة غير صالح'));img.src=reader.result};reader.readAsDataURL(file)});
  return await new Promise((resolve,reject)=>{
@@ -2337,15 +2359,15 @@ function accountScreen(){
    if(error)throw error;
    if(user&&!user.is_anonymous){
     if(!confirm('هتخرج من الحساب الحالي وتكمل كضيف على هذا الجهاز. تقدم الحساب سيظل محفوظًا على السحابة. هل تريد المتابعة؟'))return;
-    const {error:signOutError}=await client.auth.signOut();
-    if(signOutError)throw signOutError;
+    await logoutToCleanGuest();
+    return;
    }
    cloudWalletActive=false;
    toast('أنت الآن تلعب كضيف على هذا الجهاز');
    go(tab);
   }catch(e){err(e.message||'تعذر التبديل إلى وضع الضيف')}
  };
- $('#accLogout').onclick=async()=>{if(!confirm('تسجيل الخروج؟ تقدمك السحابي محفوظ ويمكنك العودة بتسجيل الدخول.'))return;try{await getSb().auth.signOut();toast('تم تسجيل الخروج');accountScreen()}catch(e){err(e.message||'تعذر تسجيل الخروج')}};
+ $('#accLogout').onclick=async()=>{if(!confirm('سيتم تسجيل الخروج ومسح بيانات الحساب المحفوظة على هذا الجهاز فقط. تقدمك السحابي سيظل محفوظًا ويمكنك استعادته عند تسجيل الدخول مرة أخرى. هل تريد المتابعة؟'))return;const btn=$('#accLogout');if(btn)btn.disabled=true;try{await logoutToCleanGuest()}catch(e){if(btn)btn.disabled=false;err(e.message||'تعذر تسجيل الخروج')}};
 }
 async function onlineAuth(){
  if(!window.supabase||!window.supabase.createClient)throw new Error('تعذر تحميل خدمة الغرف. تأكد من اتصال الإنترنت.');
