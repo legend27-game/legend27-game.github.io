@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-154-oauth-guard';
+const CACHE_NAME = 'legend27-v5-155-coach-season-fix';
 
 const APP_SHELL = [
   './manifest.webmanifest',
