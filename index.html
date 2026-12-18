@@ -2264,7 +2264,7 @@ async function cropAvatarImage(file){
 }
 
 function accountScreen(){
- cur='account';const userPromise=getSb().auth.getUser();
+ cur='account';const userPromise=getSb().auth.getSession().then(({data,error})=>{if(error)throw error;return {data:{user:data?.session?.user||null},error:null}});
  shell(`<div class="top"><button class="sec" id="accBack">${ic('arrow-right',18)} رجوع</button><b>حساب LEGEND 27</b><span></span></div>
  <section class="auth-hero"><div class="auth-mark">${ic('trophy',30)}</div><div class="auth-kicker">YOUR FOOTBALL JOURNEY</div><h2>خلي إنجازاتك معاك في كل مكان</h2><p>أنشئ حسابًا مجانيًا لحفظ تقدمك ومنافساتك ومتابعة أصدقائك على أجهزتك.</p><div class="auth-benefits"><span>${ic('cloud',15)} حفظ سحابي</span><span>${ic('shield-check',15)} حساب آمن</span><span>${ic('users',15)} منافسة الأصدقاء</span></div><div id="accountStatus" class="auth-status auth-status-panel" aria-live="polite"><span class="auth-status-dot"></span><span>جاري التحقق من حالة الحساب...</span></div></section>
  <section class="auth-guide card"><div class="auth-guide-icon">${ic('cloud',21)}</div><div><b>تقدمك يستحق الحماية</b><p>اربط حسابك بالبريد الإلكتروني أو Google لتتمكن من تسجيل الدخول ومزامنة تقدم اللعب على أجهزتك. اللعب كضيف يظل متاحًا على هذا الجهاز.</p></div></section>
@@ -2325,7 +2325,8 @@ function accountScreen(){
  // Always use the published GitHub Pages URLs. Never derive auth redirects from localhost, file://, or an arbitrary preview origin.
  const AUTH_APP_URL='https://legend27-game.github.io/';
  const AUTH_RECOVERY_URL=AUTH_APP_URL+'owner/';
- $('#accGoogle').onclick=async()=>{busy(true);err('');try{const client=getSb(),{data:{user}}=await client.auth.getUser();if(user?.is_anonymous)await client.auth.signOut();const {error:e}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_APP_URL}});if(e)throw e}catch(e){err(authError(e)+' إذا استمرت المشكلة، تأكد من تفعيل Google وإضافة رابط اللعبة في Redirect URLs داخل Supabase.')}finally{busy(false)}};
+ let googleSignInPending=false;
+ $('#accGoogle').onclick=async()=>{if(googleSignInPending)return;googleSignInPending=true;const googleBtn=$('#accGoogle');if(googleBtn)googleBtn.disabled=true;busy(true);err('');try{const client=getSb(),{data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(session?.user&&!session.user.is_anonymous){accountScreen();return}if(session?.user?.is_anonymous){const {error:signOutError}=await client.auth.signOut();if(signOutError)throw signOutError}const {error:e}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_APP_URL}});if(e)throw e}catch(e){googleSignInPending=false;if(googleBtn)googleBtn.disabled=false;busy(false);err(authError(e)+' إذا استمرت المشكلة، تأكد من تفعيل Google وإضافة رابط اللعبة في Redirect URLs داخل Supabase.')}};
  $('#accReset').onclick=async()=>{const email=$('#accEmail').value.trim();if(!$('#accEmail').checkValidity()||!email){err('اكتب بريدًا إلكترونيًا صحيحًا أولًا.');return}busy(true);err('');try{const {error:e}=await getSb().auth.resetPasswordForEmail(email,{redirectTo:AUTH_RECOVERY_URL});if(e)throw e;err('تم إرسال رابط الاستعادة إذا كان البريد مسجلًا. افتح الرابط من نفس البريد، ثم عيّن كلمة مرور جديدة. افحص الوارد والرسائل غير المرغوب فيها.')}catch(e){err(authError(e))}finally{busy(false)}};
  $('#accGuest').onclick=async()=>{
   try{
