@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-170-real-tournament-draws';
+const CACHE_NAME = 'legend27-v5-171-knockout-draws';
 
 const APP_SHELL = [
   './manifest.webmanifest',
