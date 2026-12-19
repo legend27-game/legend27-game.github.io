@@ -46,6 +46,36 @@ function mount(){if(!$('#cafCupStyle')){let st=document.createElement('style');s
   #cafCupOverlay .team,#cafCupOverlay .coach-option{height:84px!important;min-height:84px!important;padding:13px 9px!important}
   #cafCupOverlay .group{padding:9px!important}
  }
+
+ /* FINAL SIZE LOCK — match Egypt Cup team cards at every viewport width. */
+ #cafCupOverlay .coach-options,#cafCupOverlay .teams{
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:9px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ }
+ #cafCupOverlay .coach-option,#cafCupOverlay .team{
+   display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+   gap:9px!important;width:100%!important;min-width:0!important;
+   height:84px!important;min-height:84px!important;max-height:84px!important;
+   padding:13px 10px!important;border:1px solid #28564a!important;border-radius:14px!important;
+   box-sizing:border-box!important;overflow:hidden!important;text-align:right!important;
+ }
+ #cafCupOverlay .coach-option .badge,#cafCupOverlay .team .badge{
+   width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important;
+   flex:0 0 29px!important;box-sizing:border-box!important;
+ }
+ #cafCupOverlay .coach-option b,#cafCupOverlay .team b{
+   display:block!important;min-width:0!important;flex:1 1 auto!important;
+   font-size:13px!important;line-height:1.4!important;overflow-wrap:anywhere!important;
+ }
+ #cafCupOverlay .coach-option small,#cafCupOverlay .team small{
+   display:block!important;min-width:0!important;font-size:10px!important;line-height:1.3!important;
+ }
+ @media(max-width:390px){
+   #cafCupOverlay .coach-options,#cafCupOverlay .teams{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+   #cafCupOverlay .coach-option,#cafCupOverlay .team{
+     height:84px!important;min-height:84px!important;max-height:84px!important;padding:13px 9px!important;
+   }
+ }
 `);document.head.appendChild(st)}if(!root){root=document.createElement('div');root.id='cafCupOverlay';document.body.appendChild(root)}}
 function close(){if(root)root.remove();root=null;if(typeof coachRender==='function'&&typeof coachRun!=='undefined'&&coachRun)coachRender();else if(typeof startCoachChallenge==='function')startCoachChallenge(false)}
 function rr(ids){let a=ids.slice(),out=[];for(let r=0;r<3;r++){const pairs=[[a[0],a[3]],[a[1],a[2]]];out.push(pairs);a=[a[0],a[3],a[1],a[2]]}return out.concat(out.map(round=>round.map(([h,a])=>[a,h])))}
