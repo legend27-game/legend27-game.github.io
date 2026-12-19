@@ -2015,7 +2015,7 @@ function coachEgyptCupNew(){
   const pairs=[[[0,1],[2,3]],[[0,2],[1,3]]];
   pairs.forEach((round,ri)=>round.forEach((pair,pi)=>groups[g].fixtures.push({id:'g'+g+'r'+ri+'m'+pi,round:ri+1,home:group[pair[0]].id,away:group[pair[1]].id,played:false,homeGoals:null,awayGoals:null})));
  }
- const active={id:coachMatchId(),club:club,phase:'groups',groups:groups,roundIndex:0,matchIndex:0,questions:[],questionIndex:0,correct:0,answers:[],match:null,jokers:{fifty:false,freeze:false},eliminated:false,finished:false,createdAt:new Date().toISOString(),log:[],roundMatches:[],roundWinners:[],roundLosers:[],medal:null,rewarded:false};
+ const active={id:coachMatchId(),club:club,clubTeamId:chosen.id,phase:'groups',groups:groups,roundIndex:0,matchIndex:0,questions:[],questionIndex:0,correct:0,answers:[],match:null,jokers:{fifty:false,freeze:false},eliminated:false,finished:false,createdAt:new Date().toISOString(),log:[],roundMatches:[],roundWinners:[],roundLosers:[],medal:null,rewarded:false};
  c.active=active;coachEgyptCupPersist();coachEgyptCupRender();
 }
 function coachEgyptCupPersist(){const c=coachEgyptCupStore();c.active=c.active?JSON.parse(JSON.stringify(c.active)):null;save()}
@@ -2091,7 +2091,7 @@ function coachEgyptCupResolveTie(match,playerWon){
 function coachEgyptCupBuildRound(stage,teams){
  const r=coachEgyptCupStore().active,arr=teams.slice(),matches=[];
  for(let i=0;i<arr.length;i+=2)matches.push({id:stage+'-'+i,home:arr[i],away:arr[i+1],played:false,winner:null,loser:null,score:null});
- const selected=matches.find(m=>m.home===r.club||m.away===r.club);
+ const selected=matches.find(m=>m.home===r.clubTeamId||m.away===r.clubTeamId);
  matches.forEach(m=>{
   if(m===selected)return;
   let hg=coachEgyptCupRandomKnockScore(m.home,stage),ag=coachEgyptCupRandomKnockScore(m.away,stage);
@@ -2100,7 +2100,7 @@ function coachEgyptCupBuildRound(stage,teams){
  });
  r.roundMatches=matches;r.roundWinners=matches.filter(m=>m.played).map(m=>m.winner);r.roundLosers=matches.filter(m=>m.played).map(m=>m.loser);
  if(!selected){r.phase='eliminated';r.eliminated=true;coachEgyptCupPersist();coachEgyptCupRender();return}
- const opp=selected.home===r.club?selected.away:selected.home;
+ const opp=selected.home===r.clubTeamId?selected.away:selected.home;
  coachEgyptCupStartMatch(opp,stage,selected.id);
 }
 function coachEgyptCupStartR16(){
@@ -2117,7 +2117,7 @@ function coachEgyptCupAdvance(stage,won){
  const r=coachEgyptCupStore().active,m=r.roundMatches.find(x=>x.id===r.match.fixtureId);
  if(!m)return;
  m.played=true;m.score=r.match.score;
- if(won){m.winner=r.club;m.loser=m.home===r.club?m.away:m.home}else{m.winner=m.home===r.club?m.away:m.home;m.loser=r.club}
+ if(won){m.winner=r.clubTeamId;m.loser=m.home===r.clubTeamId?m.away:m.home}else{m.winner=m.home===r.clubTeamId?m.away:m.home;m.loser=r.clubTeamId}
  r.roundWinners.push(m.winner);r.roundLosers.push(m.loser);
  if(stage==='r16'){
   if(!won){r.phase='eliminated';r.eliminated=true;r.medal='الخروج من دور الـ16'}
@@ -2126,8 +2126,8 @@ function coachEgyptCupAdvance(stage,won){
   if(!won){r.phase='eliminated';r.eliminated=true;r.medal='الخروج من ربع النهائي'}
   else coachEgyptCupBuildRound('sf',r.roundWinners);
  }else if(stage==='sf'){
-  r.semiLoser=won?r.roundLosers.find(x=>x!==r.club):r.club;
-  r.semiWinner=won?r.club:r.roundWinners.find(x=>x!==r.club);
+  r.semiLoser=won?r.roundLosers.find(x=>x!==r.clubTeamId):r.club;
+  r.semiWinner=won?r.club:r.roundWinners.find(x=>x!==r.clubTeamId);
   if(won){r.phase='waiting-final';coachEgyptCupBuildRound('final',r.roundWinners)}
   else{
    const otherLoser=r.roundLosers.find(x=>x!==r.club);
@@ -2221,7 +2221,7 @@ function coachEgyptCupRender(){
   $('#ecRetryReward')?.addEventListener('click',()=>{r.rewardError=null;r.rewardPending=false;coachEgyptCupRender()});
  }else if(r.phase==='waiting-final'){
   shell(head+'<section class="coach-hero"><div class="ec-medal">🏆</div><h2>وصلت إلى النهائي!</h2><p>استعد للمباراة النهائية على كأس مصر.</p><button class="play" id="ecPlayFinal">خوض النهائي</button></section></main>',false);
-  $('#ecPlayFinal').onclick=()=>coachEgyptCupStartMatch(r.roundMatches.find(m=>m.played&&m.winner!==r.club)?.winner||'المتأهل الآخر','final');
+  $('#ecPlayFinal').onclick=()=>coachEgyptCupStartMatch(r.roundMatches.find(m=>m.played&&m.winner!==r.clubTeamId)?.winner||'المتأهل الآخر','final');
  }
  const exit=$('#ecExit');if(exit)exit.onclick=back;
 }
