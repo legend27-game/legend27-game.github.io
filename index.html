@@ -3341,9 +3341,10 @@ function renderWaitingRoom(players=[],room=null){
 #app .coach-screen.eg .eg-diff{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
 #app .coach-screen.eg .eg-diff .eg-chip{width:100%!important;min-width:0!important;min-height:92px!important;padding:16px 10px!important;border-radius:18px!important;font-size:17px!important;line-height:1.5!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
 #app .coach-screen.eg .coach-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-#app .coach-screen.eg .coach-option{width:100%!important;min-width:0!important;min-height:84px!important;padding:13px!important;border-radius:14px!important;box-sizing:border-box!important}
-#app .coach-screen.eg .coach-option b{font-size:14px!important;line-height:1.5!important}
-#app .coach-screen.eg .coach-option small{font-size:11px!important;line-height:1.55!important}
+#app .coach-screen.eg .coach-option.eg-team{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;text-align:right!important;width:100%!important;min-width:0!important;height:66px!important;min-height:66px!important;padding:13px 10px!important;border-radius:16px!important;box-sizing:border-box!important;font-size:13px!important}
+#app .coach-screen.eg .coach-option.eg-team .eg-crest{width:29px!important;height:33px!important;flex:0 0 29px!important}
+#app .coach-screen.eg .coach-option.eg-team b{display:block!important;min-width:0!important;max-width:100%!important;font-size:13px!important;line-height:1.4!important;white-space:normal!important;text-align:right!important}
+#app .coach-screen.eg .coach-option.eg-team small{display:block!important;min-width:0!important;margin:0!important;font-size:10px!important;line-height:1.3!important;text-align:right!important}
 #app .coach-screen.eg .ec-choice{width:100%!important;min-height:48px!important;padding:12px!important;box-sizing:border-box!important}
 @media(max-width:390px){#app .coach-screen.eg{width:calc(100% - 24px)!important}#app .coach-screen.eg .coach-panel{padding:16px!important}#app .coach-screen.eg .eg-diff .eg-chip{min-height:82px!important;font-size:15px!important}}
 </style>
