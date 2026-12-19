@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-203-caf-dashboard-modal';;
+const CACHE_NAME = 'legend27-v5-204-caf-card-size-84';;
 
 const APP_SHELL = [
   './manifest.webmanifest',
