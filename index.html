@@ -2471,6 +2471,55 @@ function coachEgyptCupRender(){
 
 function coachEgyptCupTeam(id){const r=coachEgyptCupStore().active;return (r?.teams||[]).find(t=>t.id===id)||null}
 function coachEgyptCupStartPlacementMatch(stage){const r=coachEgyptCupStore().active,oppId=stage==='final'?r.finalOpponentId:r.thirdOpponentId;if(!oppId)return;const m={id:stage+'-placement',home:r.clubTeamId,away:oppId,played:false,winner:null,loser:null,score:null};r.bracket[stage]=[m];r.roundMatches=[m];coachEgyptCupStartMatch(coachEgyptCupTeam(oppId)?.name||'المتأهل الآخر',stage,m.id)}
+
+/* ===== EGYPT CUP MAIN SCREEN: OFFICIAL KNOCKOUT FLOW ===== */
+function egValidSave(x){return !!(x&&x.version===4&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&['r16','qf','sf','tp','f'].includes(x.stage)&&Array.isArray(x.used)&&x.ko&&Array.isArray(x.ko.r16))}
+function egSave(){if(!egR)return;egR.version=4;egSt().save={...egR,m:null,used:[...egR.used]};save()}
+function egResume(){const x=egSt().save;if(!egValidSave(x)){egSt().save=null;save();startEgCup();return}egStop();egR={...x,used:new Set(x.used),m:null};egDrawScreen()}
+function egBegin(me){
+ const ids=egShuf([...EGC.keys()]),rest=ids.filter(x=>x!==me),draw=egShuf([me,...rest]);
+ egR={version:4,me,stage:'r16',ko:{r16:[],qf:[],sf:[],tp:[],f:[]},used:new Set(),jk:{fifty:1,freeze:1},log:[],out:null,two:egTwo,nm:[egNm[0].trim()||'اللاعب 1',egNm[1].trim()||'اللاعب 2'],st:{q:0,ok:0,best:0,goals:0,hat:0}};
+ for(let i=0;i<16;i+=2)egR.ko.r16.push({a:draw[i],b:draw[i+1],ga:null,gb:null,w:null,l:null,pen:false});
+ egSt().played++;save();egDrawScreen();
+}
+function egNextStage(pm){
+ const r=egR,K=r.ko,st=r.stage,lost=!!(pm&&pm.w!==r.me);
+ if(st==='r16'){
+  if(lost){r.out='r16';return egFinish()}
+  K.qf=[];for(let i=0;i<8;i+=2)K.qf.push({a:K.r16[i].w,b:K.r16[i+1].w,ga:null,gb:null,w:null,l:null,pen:false});
+  r.stage='qf';return egKO();
+ }
+ if(st==='qf'){
+  if(lost){r.out='qf';return egFinish()}
+  K.sf=[{a:K.qf[0].w,b:K.qf[1].w,ga:null,gb:null,w:null,l:null,pen:false},{a:K.qf[2].w,b:K.qf[3].w,ga:null,gb:null,w:null,l:null,pen:false}];
+  r.stage='sf';return egKO();
+ }
+ if(st==='sf'){
+  K.tp=[{a:K.sf[0].l,b:K.sf[1].l,ga:null,gb:null,w:null,l:null,pen:false}];
+  K.f=[{a:K.sf[0].w,b:K.sf[1].w,ga:null,gb:null,w:null,l:null,pen:false}];
+  r.stage=lost?'tp':'f';return egKO();
+ }
+ if(st==='tp'||st==='f')return egFinish();
+}
+function egFinish(){
+ const r=egR,K=r.ko;egStop();egSt().save=null;
+ const simAll=(arr,key)=>{(arr||[]).forEach(m=>{if(m&&m.w==null)egSimKO(m,key)})};
+ if(!K.qf||!K.qf.length){K.qf=[];for(let i=0;i<8;i+=2){const a=K.r16[i]?.w,b=K.r16[i+1]?.w;if(a!=null&&b!=null)K.qf.push({a,b,ga:null,gb:null,w:null,l:null,pen:false})}}
+ simAll(K.qf,'qf');
+ if(!K.sf||!K.sf.length){if(K.qf.length===4)K.sf=[{a:K.qf[0].w,b:K.qf[1].w,ga:null,gb:null,w:null,l:null,pen:false},{a:K.qf[2].w,b:K.qf[3].w,ga:null,gb:null,w:null,l:null,pen:false}]}
+ simAll(K.sf,'sf');
+ if(!K.tp||!K.tp.length)K.tp=[{a:K.sf[0].l,b:K.sf[1].l,ga:null,gb:null,w:null,l:null,pen:false}];
+ if(!K.f||!K.f.length)K.f=[{a:K.sf[0].w,b:K.sf[1].w,ga:null,gb:null,w:null,l:null,pen:false}];
+ simAll(K.tp,'tp');simAll(K.f,'f');
+ const F=K.f[0],T=K.tp[0],me=r.me;let place=0;if(F?.w===me)place=1;else if(F?.l===me)place=2;else if(T?.w===me)place=3;
+ const st=egSt();if(place===1)st.gold++;else if(place===2)st.silver++;else if(place===3)st.bronze++;
+ const dm=r.two?.5:1,xp=Math.round([15,150,100,70][place]*dm),coins=Math.round([8,100,60,40][place]*dm);add(xp,coins);save();
+ const med=['','🥇','🥈','🥉'][place],title=['خرجت من البطولة','بطل كأس مصر!','وصيف البطولة','المركز الثالث'][place],outText={r16:'خرجت من دور الـ16',qf:'خرجت من ربع النهائي',tp:'المركز الرابع'}[r.out]||'لم تصل إلى منصة التتويج';
+ egS(egHead('نهاية البطولة')+'<section class="coach-hero coach-final"><div class="coach-ball">'+(place?med:'🏁')+'</div><div class="mini">EGYPT CUP • FULL TIME</div><h1>'+title+'</h1><p>'+egCrest(me,24)+' '+egN(me)+(place?'':' • '+outText)+'</p><div class="coach-stats"><div><b>+'+xp+'</b><small>XP</small></div><div><b>+'+coins+'</b><small>عملات</small></div><div><b>'+st.gold+'🥇 '+st.silver+'🥈 '+st.bronze+'🥉</b><small>إنجازاتك</small></div></div></section><section class="coach-panel"><h3>🏅 منصة التتويج</h3><div class="coach-report"><span>🥇 الأول</span><b>'+egCrest(F.w,18)+' '+egN(F.w)+'</b></div><div class="coach-report"><span>🥈 الثاني</span><b>'+egCrest(F.l,18)+' '+egN(F.l)+'</b></div><div class="coach-report"><span>🥉 الثالث</span><b>'+egCrest(T.w,18)+' '+egN(T.w)+'</b></div></section><section class="coach-panel"><h3>📊 إحصائيات مشوارك</h3><div class="coach-career-grid"><div class="coach-career-tile"><b>'+(r.st.q?Math.round(r.st.ok/r.st.q*100):0)+'%</b><small>دقة الإجابات</small></div><div class="coach-career-tile"><b>'+r.st.goals+'</b><small>أهداف سجلتها</small></div><div class="coach-career-tile"><b>🔥'+r.st.best+'</b><small>أطول سلسلة</small></div></div></section><section class="coach-panel"><h3>المسار الإقصائي</h3>'+egBracket()+'</section><button class="play" id="egAgain">بطولة جديدة</button><button class="sec coach-resume" id="egBack">العودة لطور المدرب</button>');
+ if(place){sWin();confetti(place===1?160:90);vib([60,40,90])}else sNo();
+ $('#egExit').onclick=egExit;$('#egBack').onclick=egExit;$('#egAgain').onclick=startEgCup;
+}
+
 function coachManagementDetailAction(act){
  const m=coachData().manager,r=coachRun;let msg='';
  if(act.startsWith('tactic:')){m.tacticalStyle=act.split(':')[1];msg='تم اعتماد الخطة التكتيكية الجديدة.'}
