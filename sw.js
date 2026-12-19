@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-165-confederation-cup-wallet-guard';
+const CACHE_NAME = 'legend27-v5-166-confederation-cup-migration';
 
 const APP_SHELL = [
   './manifest.webmanifest',
