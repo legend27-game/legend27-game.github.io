@@ -1139,19 +1139,44 @@ html.profile-view input{background:var(--barbg);border-color:var(--line);color:v
 </style>
 
 <style id="legend27-egypt-team-pick-final">
-/* Dedicated Egypt Cup club picker: intentionally independent of generic coach-option cards. */
+/* Match the actual CAF overlay viewport and final 84px club-card geometry.
+   Egypt retains its own colors, badges and tournament identity. */
+#app .coach-screen.eg{
+ width:min(calc(100vw - 24px),520px)!important;
+ max-width:520px!important;
+ margin-left:auto!important;margin-right:auto!important;
+ box-sizing:border-box!important;
+}
+#app .coach-screen.eg .coach-options{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;width:100%!important;min-width:0!important;
+}
 #app .coach-screen.eg .eg-team-pick{
  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
- gap:9px!important;width:100%!important;min-width:0!important;height:66px!important;min-height:66px!important;
- padding:10px!important;border:1px solid var(--line)!important;border-radius:16px!important;
- background:var(--opt)!important;color:var(--txt)!important;text-align:right!important;box-sizing:border-box!important;
+ gap:9px!important;width:100%!important;min-width:0!important;
+ min-height:84px!important;height:84px!important;padding:13px 10px!important;
+ border:1px solid var(--line)!important;border-radius:14px!important;
+ background:var(--opt)!important;color:var(--txt)!important;text-align:right!important;
+ font-size:13px!important;box-sizing:border-box!important;overflow:hidden!important;
 }
-#app .coach-screen.eg .eg-team-pick .eg-crest{width:29px!important;height:33px!important;flex:0 0 29px!important}
-#app .coach-screen.eg .eg-team-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;min-width:0!important}
-#app .coach-screen.eg .eg-team-pick b{display:block!important;font-size:13px!important;line-height:1.3!important;text-align:right!important}
-#app .coach-screen.eg .eg-team-pick small{display:block!important;margin:0!important;font-size:10px!important;line-height:1.25!important;color:var(--mut)!important}
-#app .coach-screen.eg .coach-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-@media(max-width:390px){#app .coach-screen.eg .eg-team-pick{height:66px!important;min-height:66px!important;padding:8px!important}}
+#app .coach-screen.eg .eg-team-pick .eg-crest{
+ width:29px!important;height:29px!important;min-width:29px!important;flex:0 0 29px!important;
+}
+#app .coach-screen.eg .eg-team-copy{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:3px!important;min-width:0!important;flex:1 1 auto!important;
+}
+#app .coach-screen.eg .eg-team-pick b{
+ display:block!important;max-width:100%!important;font-size:13px!important;
+ line-height:1.4!important;text-align:right!important;overflow-wrap:anywhere!important;
+}
+#app .coach-screen.eg .eg-team-pick small{
+ display:block!important;margin:0!important;font-size:10px!important;line-height:1.3!important;
+ color:var(--mut)!important;
+}
+@media(max-width:390px){
+ #app .coach-screen.eg .eg-team-pick{height:84px!important;min-height:84px!important;padding:13px 9px!important}
+}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
