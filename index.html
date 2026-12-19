@@ -2016,7 +2016,7 @@ function coachEgyptCupArchive(){
  m.egyptCupHistory.unshift({id:String(c.startedAt),club:c.chosen,medal:c.medal,date:new Date(c.startedAt).toISOString(),reward:c.reward?.coins||0});
  m.egyptCupHistory=m.egyptCupHistory.slice(0,20);c.archived=true;coachEgyptCupSave();
 }
-function coachEgyptCupRetryAward(){const c=coachEgyptCupState();if(!c||c.rewardClaimed)return;coachEgyptCupAward().then(()=>{coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender()})}
+function coachEgyptCupRetryAward(){const c=coachEgyptCupState();if(!c||c.rewardClaimed)return;c.rewardPending=false;coachEgyptCupAward().then(()=>{coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender()})}
 function coachEgyptCupFindFixture(c){const a=c.knockout[c.currentMatch.kind];return a.find(x=>(x.a===c.chosen&&x.b===c.currentMatch.opponent)||(x.b===c.chosen&&x.a===c.currentMatch.opponent))}
 async function coachEgyptCupResolveMatch(){
  const c=coachEgyptCupState(),m=c.currentMatch;if(!m)return;
@@ -2038,7 +2038,7 @@ function coachEgyptCupShootoutKick(direction){
  const c=coachEgyptCupState(),m=c&&c.currentMatch,sh=m&&m.shootout;if(!sh)return;
  const keeper=['left','center','right'][Math.floor(Math.random()*3)],playerGoal=direction!==keeper,opponentGoal=Math.random()<.62;
  if(playerGoal)sh.player++;if(opponentGoal)sh.opponent++;sh.history.push({player:playerGoal,opponent:opponentGoal});sh.round++;
- const finished=sh.round>=5&&sh.player!==sh.opponent||sh.round>=10;
+ const finished=sh.round>=5&&sh.player!==sh.opponent;
  if(finished){const won=sh.player>sh.opponent||(sh.player===sh.opponent&&Math.random()>=.5),fixture=coachEgyptCupFindFixture(c);if(fixture){fixture.penalties=sh.player+' - '+sh.opponent;fixture.winner=won?c.chosen:m.opponent}
   c.matchHistory.push({round:m.round+' • ركلات الترجيح',opponent:m.opponent,score:m.playerGoals+' - '+m.opponentGoals+' ('+sh.player+' - '+sh.opponent+')',result:won?'فوز بالترجيح':'خسارة بالترجيح'});c.currentMatch=null;
   if(!won&&m.kind==='quarters'){c.phase='eliminated';c.eliminated=true;coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender();return}
