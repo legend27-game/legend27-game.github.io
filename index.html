@@ -1976,7 +1976,7 @@ function coachEgyptCupQualify(){
 }
 function coachEgyptCupPlayKnockout(stage){
  const c=coachEgyptCupState(),raw=c.knockout[stage];if(!raw)return;const arr=Array.isArray(raw)?raw:[raw];
- for(const match of arr){if(match.winner)continue;if(match.a===c.chosen||match.b===c.chosen){c.currentMatch={kind:stage,round:stage==='quarters'?'ربع النهائي':stage==='semis'?'نصف النهائي':stage==='final'?'النهائي':'المركز الثالث',opponent:match.a===c.chosen?match.b:match.a,opponentGoals:Math.floor(Math.random()*3),playerGoals:0,correct:0,questionIndex:0,questions:coachEgyptCupQuestions(3,stage),time:stage==='quarters'?12:stage==='semis'?10:stage==='third'?9:8};coachEgyptCupRender();return}}
+ for(const match of arr){if(match.winner)continue;if(match.a===c.chosen||match.b===c.chosen){c.currentMatch={kind:stage,round:stage==='quarters'?'ربع النهائي':stage==='semis'?'نصف النهائي':stage==='final'?'النهائي':'المركز الثالث',opponent:match.a===c.chosen?match.b:match.a,opponentGoals:Math.floor(Math.random()*3),playerGoals:0,correct:0,questionIndex:0,questions:coachEgyptCupQuestions(stage==='quarters'?4:stage==='semis'||stage==='third'?5:6,stage),time:stage==='quarters'?11:stage==='semis'?9:stage==='third'?9:7};coachEgyptCupRender();return}}
  coachEgyptCupSimulateRemaining(stage);coachEgyptCupAdvance(stage)
 }
 function coachEgyptCupSimulateRemaining(stage){
@@ -2039,7 +2039,7 @@ function coachEgyptCupShootoutKick(direction){
  const keeper=['left','center','right'][Math.floor(Math.random()*3)],playerGoal=direction!==keeper,opponentGoal=Math.random()<.62;
  if(playerGoal)sh.player++;if(opponentGoal)sh.opponent++;sh.history.push({player:playerGoal,opponent:opponentGoal});sh.round++;
  const finished=sh.round>=5&&sh.player!==sh.opponent;
- if(finished){const won=sh.player>sh.opponent||(sh.player===sh.opponent&&Math.random()>=.5),fixture=coachEgyptCupFindFixture(c);if(fixture){fixture.penalties=sh.player+' - '+sh.opponent;fixture.winner=won?c.chosen:m.opponent}
+ if(finished){const won=sh.player>sh.opponent,fixture=coachEgyptCupFindFixture(c);if(fixture){fixture.penalties=sh.player+' - '+sh.opponent;fixture.winner=won?c.chosen:m.opponent}
   c.matchHistory.push({round:m.round+' • ركلات الترجيح',opponent:m.opponent,score:m.playerGoals+' - '+m.opponentGoals+' ('+sh.player+' - '+sh.opponent+')',result:won?'فوز بالترجيح':'خسارة بالترجيح'});c.currentMatch=null;
   if(!won&&m.kind==='quarters'){c.phase='eliminated';c.eliminated=true;coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender();return}
   if(!won&&m.kind==='semis'){coachEgyptCupSimulateRemaining('semis');coachEgyptCupAdvance('semis');return}
@@ -2056,7 +2056,7 @@ function coachEgyptCupAnswer(index){
  const feedback=document.getElementById('cupFeedback');if(feedback)feedback.innerHTML='<b>'+(ok?'إجابة صحيحة — هدف لفريقك! ⚽':'إجابة غير صحيحة')+'</b><p>الإجابة الصحيحة: '+coachEscape(q.a)+'</p>';
  document.querySelectorAll('[data-cup-answer]').forEach(b=>b.disabled=true);
  const next=document.getElementById('cupNext');if(next){next.hidden=false;next.onclick=()=>{
-  if(m.questionIndex<2){m.questionIndex++;m.answered=false;m.options=null;coachEgyptCupRender()}
+  if(m.questionIndex<m.questions.length-1){m.questionIndex++;m.answered=false;m.options=null;coachEgyptCupRender()}
   else{coachEgyptCupResolveMatch()}
  }}
 }
