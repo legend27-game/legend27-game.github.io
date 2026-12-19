@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-202-caf-confed-vs-final';;
+const CACHE_NAME = 'legend27-v5-203-caf-dashboard-modal';;
 
 const APP_SHELL = [
   './manifest.webmanifest',
