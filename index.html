@@ -2098,7 +2098,7 @@ function coachEgyptCupBuildRound(stage,teams){
   if(hg===ag)hg++;
   m.played=true;m.score=hg+' - '+ag;m.winner=hg>ag?m.home:m.away;m.loser=hg>ag?m.away:m.home;
  });
- r.roundMatches=matches;r.roundWinners=matches.filter(m=>m.played).map(m=>m.winner);r.roundLosers=matches.filter(m=>m.played).map(m=>m.loser);
+ r.roundMatches=matches;r.roundWinners=matches.map(m=>m.played?m.winner:null);r.roundLosers=matches.map(m=>m.played?m.loser:null);
  if(!selected){r.phase='eliminated';r.eliminated=true;coachEgyptCupPersist();coachEgyptCupRender();return}
  const opp=selected.home===r.clubTeamId?selected.away:selected.home;
  coachEgyptCupStartMatch(opp,stage,selected.id);
@@ -2118,7 +2118,7 @@ function coachEgyptCupAdvance(stage,won){
  if(!m)return;
  m.played=true;m.score=r.match.score;
  if(won){m.winner=r.clubTeamId;m.loser=m.home===r.clubTeamId?m.away:m.home}else{m.winner=m.home===r.clubTeamId?m.away:m.home;m.loser=r.clubTeamId}
- r.roundWinners.push(m.winner);r.roundLosers.push(m.loser);
+ const matchIndex=r.roundMatches.findIndex(x=>x.id===m.id);r.roundWinners[matchIndex]=m.winner;r.roundLosers[matchIndex]=m.loser;
  if(stage==='r16'){
   if(!won){r.phase='eliminated';r.eliminated=true;r.medal='الخروج من دور الـ16'}
   else coachEgyptCupBuildRound('qf',r.roundWinners);
