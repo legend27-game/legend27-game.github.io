@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-190-egypt-caf-dimensions';
+const CACHE_NAME = 'legend27-v5-191-caf-js-syntax-fix';
 
 const APP_SHELL = [
   './manifest.webmanifest',
