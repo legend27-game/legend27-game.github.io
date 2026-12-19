@@ -1443,7 +1443,7 @@ function openMenu(options={}){
  const drawer=$('#dr');
  // Do not intercept drawer clicks here: child buttons need their own click handlers.
  $('#x').onclick=e=>{e.preventDefault();e.stopPropagation();settingsReturnState=null;closeMenu()};
- const quickClubCenter=$('#quickClubCenter');if(quickClubCenter)quickClubCenter.onclick=()=>{settingsReturnState=null;rememberDrawerOrigin();closeMenu();coachRun={phase:'setup',careerMatch:false,formation:'4231',tactic:'balanced'};coachRender()};
+ const quickClubCenter=$('#quickClubCenter');if(quickClubCenter)quickClubCenter.onclick=()=>{settingsReturnState=null;rememberDrawerOrigin();closeMenu();startCoachChallenge(false)};
  $('#notificationsBtn').onclick=()=>{noticeOrigin=null;settingsReturnState=null;rememberDrawerOrigin();closeMenu();notificationsScreen()};
  $('#settingsBtn').onclick=e=>{if(e.currentTarget!==e.target.closest('#settingsBtn'))return;e.preventDefault();e.stopPropagation();rememberDrawerOrigin();settingsReturnState={...drawerReturnState};closeMenu();settingsScreen()};
  $('#helpBtn').onclick=()=>{settingsReturnState=null;rememberDrawerOrigin();closeMenu();window.__drawerEntry=true;helpScreen()};
