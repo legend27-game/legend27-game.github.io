@@ -51,7 +51,7 @@ const saved=S();
 root.innerHTML='<div class="w">'+head()+
 '<section class="hero"><div style="font-size:44px">🌍🏆</div><div class="mini">LEGEND 27 • CAF CONFEDERATION CUP</div><h1>كأس الكونفدرالية الإفريقية</h1><p>موسم 2025/26 • بطولة إفريقية مستقلة بنظامها وقرعتها ومبارياتها.</p><p>شعارات رمزية غير رسمية بألوان الأندية.</p></section>'+
 (saved?'<button class="primary" id="cafResume">▶ استكمال البطولة المحفوظة</button>':'')+
-'<section class="card"><h3>وضع اللعب</h3><div class="grid"><button class="secondary" id="cafOne">👤 لاعب واحد</button><button class="secondary" id="cafTwo">👥 لاعبان (جهاز واحد)</button></div><p class="note">في وضع اللاعبين، يتنافس اللاعبان بالتناوب على نفس الهاتف في كل مباراة.</p></section>'+
+'<section class="card"><h3>وضع اللعب</h3><div class="play-modes"><button class="secondary mode-chip" id="cafOne">👤 لاعب واحد</button><button class="secondary mode-chip" id="cafTwo">👥 لاعبان (جهاز واحد)</button></div><p class="note">في وضع اللاعبين، يتنافس اللاعبان بالتناوب على نفس الهاتف في كل مباراة.</p></section>'+
 (cafTwo?'<section class="card"><h3>أسماء اللاعبين</h3><input id="cafName1" maxlength="14" value="'+esc(cafNames[0])+'" placeholder="اسم اللاعب الأول" style="width:100%;padding:12px;border-radius:10px;margin:5px 0"><input id="cafName2" maxlength="14" value="'+esc(cafNames[1])+'" placeholder="اسم اللاعب الثاني" style="width:100%;padding:12px;border-radius:10px;margin:5px 0"></section>':'')+
 '<section class="card"><h3>اختر النادي الذي ستقوده حتى النهائي</h3><div class="teams">'+T.map(t=>'<button class="team" data-team="'+t.id+'">'+badge(t.id)+'<span>'+esc(t.name)+'<small class="note"> • '+(COUNTRY[t.country]||'إفريقيا')+'</small></span></button>').join('')+'</div></section></div>';
 bind();
