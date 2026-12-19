@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-179-cup-main-draw';
+const CACHE_NAME = 'legend27-v5-180-cup-rules';
 
 const APP_SHELL = [
   './manifest.webmanifest',
