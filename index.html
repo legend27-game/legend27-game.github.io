@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.188">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.189">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
@@ -915,6 +915,104 @@ html.profile-view input{background:var(--barbg);border-color:var(--line);color:v
 
 .eg-logo{display:grid;place-items:center;color:var(--acc);margin:2px 0 8px;filter:drop-shadow(0 0 12px #bfff3655)}.eg-lg{color:inherit;vertical-align:middle}.eg-pill{display:inline-flex;align-items:center;gap:5px;color:var(--acc)}
 .eg-pl{margin:8px 0}.eg-nm{width:100%;box-sizing:border-box;background:var(--opt);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;margin-bottom:7px}.eg-sp{display:grid;grid-template-columns:1fr 1fr;gap:7px}.eg-sp .eg-chip{text-align:center}
+</style>
+<style id="legend27-egypt-caf-layout-parity">
+/* Egypt Cup uses the same page geometry and component sizing as Confederation Cup.
+   Tournament colors, clubs, draw rules and match logic remain Egypt-specific. */
+#app .coach-screen.eg{
+ width:min(calc(100% - 24px),520px)!important;
+ max-width:520px!important;
+ margin:0 auto!important;
+ padding:12px 0 calc(24px + env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;
+}
+#app .coach-screen.eg .coach-head{
+ min-height:52px!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;margin:4px 0 14px!important;padding:8px 4px 12px!important;
+ border-bottom:1px solid var(--line)!important;
+}
+#app .coach-screen.eg .coach-head .pill{font-size:12px!important}
+#app .coach-screen.eg .eg-cup-nav{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;margin:-3px 0 12px!important;
+}
+#app .coach-screen.eg .eg-cup-nav button{
+ width:100%!important;min-width:0!important;min-height:44px!important;
+ padding:10px 12px!important;border-radius:13px!important;font-size:11px!important;
+}
+#app .coach-screen.eg .coach-hero{
+ padding:20px 16px!important;margin:12px 0!important;border-radius:22px!important;
+ box-sizing:border-box!important;text-align:center!important;
+}
+#app .coach-screen.eg .coach-hero h1,
+#app .coach-screen.eg .coach-hero h2{
+ font-size:clamp(22px,5.5vw,26px)!important;line-height:1.35!important;margin:8px 0!important;
+}
+#app .coach-screen.eg .coach-hero p{font-size:13px!important;line-height:1.85!important;margin:8px 0!important}
+#app .coach-screen.eg .coach-panel{
+ padding:20px!important;margin:12px 0!important;border-radius:20px!important;
+ box-sizing:border-box!important;
+}
+#app .coach-screen.eg .coach-panel h3{font-size:16px!important;line-height:1.5!important;margin:0 0 12px!important}
+#app .coach-screen.eg .coach-panel p{font-size:12px!important;line-height:1.8!important}
+#app .coach-screen.eg button.play,
+#app .coach-screen.eg button#egGo,
+#app .coach-screen.eg button#egStartDraw,
+#app .coach-screen.eg button#egAgain{
+ width:100%!important;min-height:50px!important;padding:14px!important;
+ border-radius:15px!important;font-size:15px!important;box-sizing:border-box!important;
+}
+#app .coach-screen.eg button.sec{
+ min-height:44px!important;padding:10px 14px!important;border-radius:12px!important;
+ font-size:12px!important;box-sizing:border-box!important;
+}
+#app .coach-screen.eg .coach-options{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+}
+#app .coach-screen.eg .coach-option{
+ width:100%!important;min-width:0!important;min-height:84px!important;
+ padding:13px!important;border-radius:14px!important;box-sizing:border-box!important;
+}
+#app .coach-screen.eg .eg-team{align-items:center!important;justify-content:center!important;text-align:center!important}
+#app .coach-screen.eg .eg-diff{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+}
+#app .coach-screen.eg .eg-diff .eg-chip{
+ width:100%!important;min-height:84px!important;padding:13px 10px!important;
+ border-radius:14px!important;box-sizing:border-box!important;
+}
+#app .coach-screen.eg .eg-score{min-height:92px!important;padding:14px!important;border-radius:16px!important}
+#app .coach-screen.eg .coach-answer-list{display:grid!important;gap:8px!important;margin-top:12px!important}
+#app .coach-screen.eg .coach-answer-list .coach-answer{
+ width:100%!important;min-height:48px!important;margin:0!important;padding:12px 14px!important;
+ border-radius:12px!important;text-align:right!important;box-sizing:border-box!important;
+}
+#app .coach-screen.eg .eg-jk{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#app .coach-screen.eg .eg-jk button{width:100%!important;min-width:0!important}
+#app .coach-screen.eg .coach-report{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;padding:10px 8px!important;border-bottom:1px solid var(--line)!important;
+ font-size:12px!important;min-width:0!important;
+}
+#app .coach-screen.eg .coach-report>*{min-width:0!important;overflow-wrap:anywhere!important}
+#app .coach-screen.eg .eg-tbl{font-size:11px!important}
+#app .coach-screen.eg .eg-tbl th,
+#app .coach-screen.eg .eg-tbl td{padding:8px 4px!important}
+#app .coach-screen.eg .eg-bracket,
+#app .coach-screen.eg .eg-svg{max-width:100%!important}
+@media(max-width:390px){
+ #app .coach-screen.eg{width:calc(100% - 16px)!important}
+ #app .coach-screen.eg .coach-panel{padding:16px!important;margin:10px 0!important}
+ #app .coach-screen.eg .coach-option{min-height:78px!important;padding:10px!important}
+ #app .coach-screen.eg .eg-diff .eg-chip{min-height:78px!important}
+ #app .coach-screen.eg .coach-hero{padding:17px 13px!important}
+ #app .coach-screen.eg .eg-cup-nav{gap:6px!important}
+ #app .coach-screen.eg .eg-cup-nav button{font-size:10px!important;padding:8px 6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .coach-screen.eg *{scroll-behavior:auto!important;transition:none!important}
+}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
