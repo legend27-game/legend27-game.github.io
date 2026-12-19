@@ -1956,8 +1956,12 @@ function coachEgyptCupQuestions(count,stage='groups'){
  const valid=QUESTIONS.filter(q=>q&&q.q&&q.a&&Array.isArray(q.w)&&q.w.length>=3);
  const bands={groups:['EGY','NT','GEN'],quarters:['EPL','LALIGA','SERIE','BUNDES','EGY','NT'],semis:['CL','WORLD','STAD','EPL','LALIGA'],third:['CL','WORLD','LEG','STAD'],final:['LEG','WORLD','CL','NT']};
  const preferred=valid.filter(q=>(bands[stage]||bands.groups).includes(q.cat));
- const pool=preferred.length>=count?preferred:valid;
- return coachEgyptCupShuffle(pool).slice(0,count).map(q=>({q:q.q,a:q.a,w:q.w.slice(0,3),cat:q.cat||'OTHER',difficulty:({groups:1,quarters:2,semis:3,third:3,final:4}[stage]||1)}))
+ const categoryPool=preferred.length>=count?preferred:valid;
+ const target={groups:1,quarters:2,semis:3,third:3,final:3}[stage]||1;
+ const rank=q=>({easy:1,medium:2,hard:3}[normalizeQuestionDifficulty(q.difficulty||q.level)]||2);
+ const exact=categoryPool.filter(q=>rank(q)===target);
+ const ordered=exact.length>=count?coachEgyptCupShuffle(exact):coachEgyptCupShuffle(categoryPool).sort((a,b)=>Math.abs(rank(a)-target)-Math.abs(rank(b)-target));
+ return coachEgyptCupShuffle(ordered.slice(0,Math.max(count,exact.length))).slice(0,count).map(q=>({q:q.q,a:q.a,w:q.w.slice(0,3),cat:q.cat||'OTHER',difficulty:rank(q),stageDifficulty:target}))
 }
 function coachEgyptCupUpdateGroup(match,playerGoals,oppGoals,correct){
  const c=coachEgyptCupState(),g=c.groups.find(x=>x.name===match.group),a=g.teams.find(x=>x.name===c.chosen),b=g.teams.find(x=>x.name===match.opponent);
@@ -1999,23 +2003,28 @@ async function coachEgyptCupAward(){
  const rewards={gold:{coins:500,xp:300,title:'بطل كأس مصر'},silver:{coins:300,xp:200,title:'وصيف كأس مصر'},bronze:{coins:200,xp:120,title:'المركز الثالث'}},r=rewards[c.medal];let dataAlreadyClaimed=false;
  c.rewardPending=true;c.reward={...r,status:'pending'};coachEgyptCupSave();
  try{
-  const user=await cloudAccount();
-  if(user){
+  await window.__sbReady;
+  const {data:sessionData,error:sessionError}=await getSb().auth.getSession();
+  if(sessionError)throw sessionError;
+  const user=sessionData?.session?.user||null;
+  if(user&&!user.is_anonymous){
+   cloudWalletActive=true;
    const {data,error}=await getSb().rpc('legend27_award_egypt_cup',{p_started_at:Number(c.startedAt),p_medal:c.medal});
    if(error)throw error;if(!data||!Number.isFinite(Number(data.coins)))throw new Error('INVALID_CLOUD_WALLET_RESPONSE');
    cloudWalletActive=true;D.coins=Number(data.coins);dataAlreadyClaimed=!!data.already_claimed;
    // The server payout is idempotent; never duplicate XP when a previous claim is replayed.
    if(!dataAlreadyClaimed)add(r.xp,0);
    try{await refreshCloudWallet()}catch(e){console.warn('Egypt Cup wallet refresh failed after committed award',e)}
-  }else{add(r.xp,r.coins)}
+  }else{cloudWalletActive=false;add(r.xp,r.coins)}
   c.rewardClaimed=true;c.rewardPending=false;c.reward={...r,status:'claimed'};coachEgyptCupSave();
   rewardNotice('مكافأة '+r.title,dataAlreadyClaimed?'تم تأكيد المكافأة السابقة من المحفظة السحابية.':'حصلت على '+r.coins+' عملة و '+r.xp+' XP.','🏆');return true;
- }catch(e){c.rewardPending=false;c.reward={...r,status:'pending'};coachEgyptCupSave();console.error('Egypt Cup reward failed',e);toast('تعذر إضافة العملات للمحفظة. اضغط إعادة المحاولة من شاشة النتيجة.');return false}
+ }catch(e){c.rewardPending=false;c.reward={...r,status:'pending'};coachEgyptCupSave();console.error('Egypt Cup reward failed',e);toast('تعذر تأكيد المحفظة أو إضافة المكافأة. لم يتم تحويلها لرصيد محلي. اضغط إعادة المحاولة بعد استقرار الاتصال.');return false}
 }
 function coachEgyptCupArchive(){
  const c=coachEgyptCupState();if(!c||c.archived||!['gold','silver','bronze'].includes(c.medal))return;
  const m=coachData().manager;m.egyptCupHistory=Array.isArray(m.egyptCupHistory)?m.egyptCupHistory:[];
- m.egyptCupHistory.unshift({id:String(c.startedAt),club:c.chosen,medal:c.medal,date:new Date(c.startedAt).toISOString(),reward:c.reward?.coins||0});
+ const champion=c.knockout?.final?.winner||null,runnerUp=c.knockout?.final?(c.knockout.final.a===champion?c.knockout.final.b:c.knockout.final.a):null,third=c.knockout?.third?.winner||null;
+ m.egyptCupHistory.unshift({id:String(c.startedAt),club:c.chosen,medal:c.medal,champion,runnerUp,third,date:new Date(c.startedAt).toISOString(),reward:c.reward?.coins||0});
  m.egyptCupHistory=m.egyptCupHistory.slice(0,20);c.archived=true;coachEgyptCupSave();
 }
 function coachEgyptCupRetryAward(){const c=coachEgyptCupState();if(!c||c.rewardClaimed)return;c.rewardPending=false;coachEgyptCupAward().then(()=>{coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender()})}
@@ -2049,7 +2058,7 @@ function coachEgyptCupShootoutKick(direction){
  }
  coachEgyptCupSave();coachEgyptCupRender()
 }
-function coachEgyptCupShootoutMarkup(c,m){const sh=m.shootout;return '<section class="cup-shootout"><div class="mini">حسم المباراة بركلات الترجيح</div><h2>'+coachEscape(c.chosen)+' '+sh.player+' - '+sh.opponent+' '+coachEscape(m.opponent)+'</h2><p>الركلة '+(sh.round<5?sh.round+1:'إضافية '+(sh.round-4))+' • اختر اتجاه التسديد</p><div class="cup-shootout-choices"><button class="play" data-cup-shot="left">يسار</button><button class="play" data-cup-shot="center">المنتصف</button><button class="play" data-cup-shot="right">يمين</button></div><p class="mini">كل فريق ينفذ 5 ركلات، ثم ركلة إضافية عند استمرار التعادل.</p></section>'}
+function coachEgyptCupShootoutMarkup(c,m){const sh=m.shootout,roundLabel=sh.round<5?'الركلة '+(sh.round+1)+' من 5':'ركلة إضافية '+(sh.round-4),history=sh.history.map((x,i)=>'<span class="pill" style="font-size:10px;margin:3px">'+(i<5?'ركلة '+(i+1):'إضافية '+(i-4))+': '+(x.player?'⚽':'❌')+' / '+(x.opponent?'⚽':'❌')+'</span>').join('');return '<section class="cup-shootout"><div class="mini">حسم المباراة بركلات الترجيح</div><h2>'+coachEscape(c.chosen)+' '+sh.player+' - '+sh.opponent+' '+coachEscape(m.opponent)+'</h2><p>'+roundLabel+(sh.round>=5?' • الموت المفاجئ':'')+'</p><div class="cup-shootout-choices"><button class="play" data-cup-shot="left">يسار</button><button class="play" data-cup-shot="center">المنتصف</button><button class="play" data-cup-shot="right">يمين</button></div><div style="margin-top:10px">'+history+'</div><p class="mini">بعد أول 5 ركلات لكل فريق، يستمر التنفيذ بالتبادل حتى يتقدم فريق بعد نفس عدد الركلات.</p></section>}
 function coachEgyptCupAnswer(index){
  const c=coachEgyptCupState(),m=c&&c.currentMatch;if(!m||m.answered)return;
  clearInterval(window.__coachEgyptCupTimer);window.__coachEgyptCupTimer=null;
@@ -2112,7 +2121,7 @@ function coachEgyptCupStartScreen(){
  clearInterval(window.__coachEgyptCupTimer);const c=coachEgyptCupState(),m=coachData().manager;
  cur='coach-egypt-cup';
  const active=c&&['draw','groups','quarters','semis','third','final'].includes(c.phase);
- shell('<main class="coach-screen cup-screen"><div class="coach-head"><button class="sec" id="cupExit">رجوع</button><span class="pill">COACH CHALLENGE</span></div><section class="coach-hero"><div class="coach-ball">🏆⚽</div><div class="mini">EGYPT CUP EXPERIENCE</div><h1>بطولة كأس مصر</h1><p>اختر ناديك من أندية مصر، واجمع النقاط في المجموعات قبل طريق النهائي.</p></section><section class="coach-panel"><div class="mini">اختيار النادي المشارك</div><h2>'+coachEgyptCupBadge(m.identity.clubName)+coachEscape(m.identity.clubName)+'</h2><p class="muted">اختار ناديك للبطولة بشكل مستقل عن نادي مسيرتك.</p>'+(active?'<button class="play" id="cupResume">استكمال البطولة</button>':'<label for="cupClubSelect">النادي</label><select id="cupClubSelect" class="sec" style="width:100%;padding:12px;margin:8px 0">'+coachEgyptClubs().map(n=>'<option value="'+coachEscape(n)+'" '+(n===m.identity.clubName?'selected':'')+'>'+coachEscape(n)+'</option>').join('')+'</select><button class="play" id="cupStart">ابدأ كأس مصر</button>')+(c?'<button class="sec" id="cupRestart">بدء بطولة جديدة</button>':'')+'</section>'+(Array.isArray(m.egyptCupHistory)&&m.egyptCupHistory.length?'<section class="coach-panel"><h3>🏆 سجل نتائج كأس مصر</h3>'+m.egyptCupHistory.slice(0,10).map((h,i)=>'<div class="cup-result-row"><span>'+(i+1)+'. '+coachEscape(h.club)+' • '+({gold:'بطل',silver:'وصيف',bronze:'ثالث'}[h.medal]||'مركز')+'</span><b>'+new Date(h.date).toLocaleDateString('ar-EG')+'</b></div>').join('')+'</section>':'')+'<section class="coach-panel"><h3>نظام البطولة</h3><p>4 مجموعات × 4 أندية • مباراتان لكل فريق • الفوز 3 نقاط والتعادل نقطة • الأول والثاني يتأهلان • ربع نهائي ونصف نهائي ونهائي ومباراة ثالث ورابع.</p><p>المجموعات: 15 ثانية للسؤال • ربع النهائي: 12 • نصف النهائي: 10 • النهائي: 8 ثوانٍ.</p><p>جوكر حذف اختيار واحد وجوكر تجميد الوقت 3 ثوانٍ، كل منهما مرة واحدة في البطولة.</p></section></main>',false);
+ shell('<main class="coach-screen cup-screen"><div class="coach-head"><button class="sec" id="cupExit">رجوع</button><span class="pill">COACH CHALLENGE</span></div><section class="coach-hero"><div class="coach-ball">🏆⚽</div><div class="mini">EGYPT CUP EXPERIENCE</div><h1>بطولة كأس مصر</h1><p>اختر ناديك من أندية مصر، واجمع النقاط في المجموعات قبل طريق النهائي.</p></section><section class="coach-panel"><div class="mini">اختيار النادي المشارك</div><h2>'+coachEgyptCupBadge(m.identity.clubName)+coachEscape(m.identity.clubName)+'</h2><p class="muted">اختار ناديك للبطولة بشكل مستقل عن نادي مسيرتك.</p>'+(active?'<button class="play" id="cupResume">استكمال البطولة</button>':'<label for="cupClubSelect">النادي</label><select id="cupClubSelect" class="sec" style="width:100%;padding:12px;margin:8px 0">'+coachEgyptClubs().map(n=>'<option value="'+coachEscape(n)+'" '+(n===m.identity.clubName?'selected':'')+'>'+coachEscape(n)+'</option>').join('')+'</select><button class="play" id="cupStart">ابدأ كأس مصر</button>')+(c?'<button class="sec" id="cupRestart">بدء بطولة جديدة</button>':'')+'</section>'+(Array.isArray(m.egyptCupHistory)&&m.egyptCupHistory.length?'<section class="coach-panel"><h3>🏆 سجل نتائج كأس مصر</h3>'+m.egyptCupHistory.slice(0,10).map((h,i)=>'<div class="cup-result-row"><span>'+(i+1)+'. بطل النسخة: '+coachEscape(h.champion||h.club)+' • مركزك: '+({gold:'الأول',silver:'الثاني',bronze:'الثالث'}[h.medal]||'—')+(h.runnerUp?' • الوصيف: '+coachEscape(h.runnerUp):'')+(h.third?' • الثالث: '+coachEscape(h.third):'')+'</span><b>'+new Date(h.date).toLocaleDateString('ar-EG')+'</b></div>').join('')+'</section>':'')+'<section class="coach-panel"><h3>نظام البطولة</h3><p>4 مجموعات × 4 أندية • مباراتان لكل فريق • الفوز 3 نقاط والتعادل نقطة • الأول والثاني يتأهلان • ربع نهائي ونصف نهائي ونهائي ومباراة ثالث ورابع.</p><p>المجموعات: 15 ثانية للسؤال • ربع النهائي: 12 • نصف النهائي: 10 • النهائي: 8 ثوانٍ.</p><p>جوكر حذف اختيار واحد وجوكر تجميد الوقت 3 ثوانٍ، كل منهما مرة واحدة في البطولة.</p></section></main>',false);
  document.getElementById('cupExit').onclick=()=>coachRender();
  const start=document.getElementById('cupStart');if(start)start.onclick=()=>coachEgyptCupCreate(document.getElementById('cupClubSelect')?.value);
  const resume=document.getElementById('cupResume');if(resume)resume.onclick=()=>coachEgyptCupRender();
