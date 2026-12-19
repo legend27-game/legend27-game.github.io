@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-175-caf-entry-parity';
+const CACHE_NAME = 'legend27-v5-176-match-skip';
 
 const APP_SHELL = [
   './manifest.webmanifest',
