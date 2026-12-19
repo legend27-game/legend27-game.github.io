@@ -46,23 +46,24 @@ function groups(s){return '<div class="grid">'+G.map((g,gi)=>'<div class="group"
 function head(){return '<div class="head"><button class="secondary" id="cafClose">رجوع</button><b>كأس الكونفدرالية الإفريقية</b><span>🌍</span></div>'+(S()?'<div class="caf-nav"><button class="secondary" id="cafDashboard">لوحة البطولة</button><button class="secondary" id="cafAbandon">إنهاء البطولة وبدء أخرى</button></div>':'')}
 function dashboard(){const s=S();if(!s)return draw();const gi=s.groups.findIndex(ids=>ids.includes(s.team)),rank=table(s,gi),me=rank.find(x=>x.id===s.team),played=s.fixtures.filter(m=>m.hs!==null).length,next=s.fixtures.find(m=>m.hs===null&&(m.h===s.team||m.a===s.team));let ko='';if(s.ko){for(const k of ['qf','sf','final'])if(s.ko[k]?.length)ko+='<section class="card"><h3>'+({qf:'ربع النهائي',sf:'نصف النهائي',third:'',final:'النهائي'}[k])+'</h3>'+s.ko[k].map(x=>Array.isArray(x.legs)?tieHTML(x):match(x)).join('')+'</section>'}root.innerHTML='<div class="w">'+head()+'<section class="hero caf-dashboard"><div style="font-size:40px">🌍🏆</div><div class="mini">LEGEND 27 • AFRICAN COMPETITION HUB</div><h1>لوحة البطولة</h1><p>كأس الكونفدرالية الإفريقية • مرجع موسم 2025/26</p><div class="caf-kpis"><div><b>'+esc(tm(s.team).name)+'</b><small>ناديك</small></div><div><b>'+G[gi].name+'</b><small>المجموعة</small></div><div><b>'+played+'</b><small>مباريات مكتملة</small></div></div></section><section class="card"><h3>موقف فريقك</h3><div class="caf-kpis"><div><b>'+me.p+'</b><small>النقاط</small></div><div><b>'+(me.gf-me.ga)+'</b><small>فارق الأهداف</small></div><div><b>'+(rank.findIndex(x=>x.id===s.team)+1)+'</b><small>الترتيب</small></div></div><p>المرحلة الحالية: '+esc(({draw:'القرعة',groups:'المجموعات',groupsDone:'حسم المجموعات',qf:'ربع النهائي',sf:'نصف النهائي',third:'المركز الثالث',final:'النهائي',done:'نهاية البطولة'}[s.stage]||s.stage))+'</p>'+(next?'<h3>المباراة القادمة</h3>'+match(next):'<p class="note">لا توجد مباراة قادمة في المرحلة الحالية.</p>')+'</section><section class="card"><h3>ترتيب المجموعة '+G[gi].name+'</h3>'+groups(s)+'</section><section class="card"><h3>مباريات فريقك</h3>'+s.fixtures.filter(m=>m.g===gi&&(m.h===s.team||m.a===s.team)).map(match).join('')+'</section>'+ko+'<button class="primary" id="cafDashBack">العودة إلى شاشة البطولة</button></div>';bind();}
 function draw(){mount();let s=S();if(s&&s.version!==3){D.cafConfedCup=null;save();s=null}if(s)normalizeState(s);if(!s){
-showDashboard=false;
-const saved=S();
-root.innerHTML='<div class="w">'+head()+
-'<section class="hero"><div style="font-size:44px">🌍🏆</div><div class="mini">LEGEND 27 • CAF CONFEDERATION CUP</div><h1>كأس الكونفدرالية الإفريقية</h1><p>موسم 2025/26 • بطولة إفريقية مستقلة بنظامها وقرعتها ومبارياتها.</p><p>شعارات رمزية غير رسمية بألوان الأندية.</p></section>'+
-(saved?'<button class="primary" id="cafResume">▶ استكمال البطولة المحفوظة</button>':'')+
-'<section class="card"><h3>وضع اللعب</h3><div class="play-modes"><button class="secondary mode-chip" id="cafOne">👤 لاعب واحد</button><button class="secondary mode-chip" id="cafTwo">👥 لاعبان (جهاز واحد)</button></div><p class="note">في وضع اللاعبين، يتنافس اللاعبان بالتناوب على نفس الهاتف في كل مباراة.</p></section>'+
-(cafTwo?'<section class="card"><h3>أسماء اللاعبين</h3><input id="cafName1" maxlength="14" value="'+esc(cafNames[0])+'" placeholder="اسم اللاعب الأول" style="width:100%;padding:12px;border-radius:10px;margin:5px 0"><input id="cafName2" maxlength="14" value="'+esc(cafNames[1])+'" placeholder="اسم اللاعب الثاني" style="width:100%;padding:12px;border-radius:10px;margin:5px 0"></section>':'')+
-'<section class="card"><h3>اختر النادي الذي ستقوده حتى النهائي</h3><div class="teams">'+T.map(t=>'<button class="team" data-team="'+t.id+'">'+badge(t.id)+'<span>'+esc(t.name)+'<small class="note"> • '+(COUNTRY[t.country]||'إفريقيا')+'</small></span></button>').join('')+'</div></section></div>';
-bind();
-const one=$('#cafOne'),two=$('#cafTwo'),n1=$('#cafName1'),n2=$('#cafName2');
-if(one)one.classList.toggle('selected',!cafTwo);
-if(two)two.classList.toggle('selected',cafTwo);
-if(n1)n1.oninput=()=>cafNames[0]=n1.value;
-if(n2)n2.oninput=()=>cafNames[1]=n2.value;
-return
-}
-let t=tm(s.team),gi=s.groups?s.groups.findIndex(ids=>ids.includes(s.team)):t.g,html='<div class="w">'+head()+'<section class="hero"><div style="font-size:38px">🏆</div><div class="mini">CAF CONFEDERATION CUP • 2025/26</div><h1>'+esc(t.name)+'</h1><p>المجموعة '+G[gi].name+' • '+({draw:'قرعة البطولة',groups:'مرحلة المجموعات',groupsDone:'حسم المجموعات',qf:'ربع النهائي',sf:'نصف النهائي',third:'المركز الثالث',final:'النهائي',done:'نهاية البطولة'}[s.stage]||'')+'</p></section>';
+ showDashboard=false;
+ const saved=S();
+ root.innerHTML='<div class="w">'+head()+
+ '<section class="hero coach-hero"><div class="coach-ball">🌍🏆</div><div class="mini">LEGEND 27 • CAF CONFEDERATION CUP</div><h1>كأس الكونفدرالية الإفريقية</h1><p>موسم 2025/26 • بطولة إفريقية مستقلة بنظامها وقرعتها ومبارياتها. الشعارات رمزية وغير رسمية.</p><div class="coach-stats"><div><b>4</b><small>مجموعات</small></div><div><b>16</b><small>ناديًا</small></div><div><b>8</b><small>يتأهلون</small></div></div></section>'+
+ (saved?'<button class="primary" id="cafResume">▶ استكمال البطولة المحفوظة</button>':'')+
+ '<section class="coach-panel"><h3>🎯 نظام الأسئلة التلقائي</h3><p class="note">أسئلة متنوعة تتدرج في الصعوبة خلال البطولة.</p></section>'+
+ '<section class="coach-panel"><h3>وضع اللعب</h3><div class="eg-diff eg-2"><button class="secondary eg-chip '+(cafTwo?'':'on')+'" id="cafOne">👤 لاعب واحد</button><button class="secondary eg-chip '+(cafTwo?'on':'')+'" id="cafTwo">👥 لاعبان (جهاز واحد)</button></div><p class="note">في وضع اللاعبين، يتنافس اللاعبان بالتناوب على نفس الهاتف في كل مباراة.</p></section>'+
+ (cafTwo?'<section class="coach-panel"><h3>أسماء اللاعبين</h3><input class="eg-nm" id="cafName1" maxlength="14" value="'+esc(cafNames[0])+'" placeholder="اسم اللاعب الأول"><input class="eg-nm" id="cafName2" maxlength="14" value="'+esc(cafNames[1])+'" placeholder="اسم اللاعب الثاني"></section>':'')+
+ '<section class="coach-panel"><h3>اختر فريقك وأكمل به للنهاية</h3><div class="coach-options">'+T.map(t=>'<button class="coach-option eg-team" data-team="'+t.id+'">'+badge(t.id)+'<b>'+esc(t.name)+'</b><small>'+esc(COUNTRY[t.country]||'إفريقيا')+'</small></button>').join('')+'</div></section></div>';
+ bind();
+ const one=$('#cafOne'),two=$('#cafTwo'),n1=$('#cafName1'),n2=$('#cafName2');
+ if(one)one.classList.toggle('on',!cafTwo);
+ if(two)two.classList.toggle('on',cafTwo);
+ if(n1)n1.oninput=()=>cafNames[0]=n1.value;
+ if(n2)n2.oninput=()=>cafNames[1]=n2.value;
+ return
+ }
+ let t=tm(s.team),gi=s.groups?s.groups.findIndex(ids=>ids.includes(s.team)):t.g,html='<div class="w">'+head()+'<section class="hero"><div style="font-size:38px">🏆</div><div class="mini">CAF CONFEDERATION CUP • 2025/26</div><h1>'+esc(t.name)+'</h1><p>المجموعة '+G[gi].name+' • '+({draw:'قرعة البطولة',groups:'مرحلة المجموعات',groupsDone:'حسم المجموعات',qf:'ربع النهائي',sf:'نصف النهائي',third:'المركز الثالث',final:'النهائي',done:'نهاية البطولة'}[s.stage]||'')+'</p></section>';
 if(s.stage==='draw'){html+='<div class="card"><h3>قرعة المجموعات الجديدة</h3><p>تم توزيع الأندية على 4 مجموعات عشوائيًا، وبحد أقصى ناديين من الدولة نفسها في المجموعة. راجع القرعة وجدول المواجهات قبل البداية.</p>'+groups(s)+G.map((g,gx)=>'<section class="group" style="margin-top:10px"><h3>جدول المجموعة '+g.name+'</h3>'+[0,1,2,3,4,5].map(rd=>'<p class="note">الجولة '+(rd+1)+'</p>'+s.fixtures.filter(m=>m.g===gx&&m.r===rd).map(match).join('')).join('')+'</section>').join('')+'<button class="primary" id="cafStartDraw">اعتماد القرعة وبدء البطولة</button></div>'}
 else if(s.stage==='groups'){let m=s.fixtures.find(x=>x.r===s.round&&(x.h===s.team||x.a===s.team));html+='<div class="card"><h3>مباراة الجولة '+(s.round+1)+' من 6</h3><p>أجب عن 3 أسئلة لحسم نتيجة فريقك. بقية مباريات الجولة تُحاكى تلقائيًا.</p>'+(m?match(m):'')+'<div class="grid"><button class="primary" id="cafPlay">خوض المباراة</button><button class="secondary" id="cafSkip">⏭ تخطي المباراة ومحاكاتها</button></div></div>'+groups(s)}
 else if(s.stage==='groupsDone'){html+='<div class="card"><h3>انتهى دور المجموعات</h3>'+groups(s)+'<button class="primary" id="cafAdvance">اعتماد المتأهلين وبدء ربع النهائي</button></div>'}
