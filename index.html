@@ -4229,7 +4229,7 @@ const egCrest=(i,s=34)=>{const c=EGC[i];return `<span class="eg-crest" style="--
 const egN=i=>coachEscape(EGC[i][0]);
 const egS=h=>shell(`<main class="coach-screen eg">${h}</main>`,false);
 const egHead=(t)=>`<div class="coach-head"><button class="sec" id="egExit">خروج</button>${egR?'<button class="sec" onclick="egDash()">📊 اللوحة</button>':'<span class="pill eg-pill">${egLogo(18)} كأس مصر</span>'}<b>${t||''}</b></div>`;
-const egExit=()=>{egStop();egR=null;try{coachRender()}catch(e){go('home')}};
+const egExit=()=>{egStop();try{if(egR)egSave()}catch(e){}egR=null;go('home')};
 function egIdeasPanel(){const st=egSt();return `<section class="coach-panel"><h3>💡 اقتراحات التطوير</h3><p>اضغط على أي فكرة لإضافتها لقائمتك، أو اكتب اقتراحك:</p><div class="eg-chips">${EGIDEAS.map((x,i)=>`<button class="sec eg-chip ${st.ideas.includes(i)?'on':''}" data-egidea="${i}">${st.ideas.includes(i)?'✅ ':'➕ '}${coachEscape(x)}</button>`).join('')}</div><div class="eg-add"><input id="egMine" maxlength="90" placeholder="اقتراحك الخاص..."><button class="play" id="egMineAdd">إضافة</button></div>${st.mine.length?`<ul class="eg-mine">${st.mine.map(x=>`<li>${coachEscape(x)}</li>`).join('')}</ul>`:''}</section>`}
 function egBindIdeas(redo){const st=egSt();app.querySelectorAll('[data-egidea]').forEach(b=>b.onclick=()=>{const i=+b.dataset.egidea,k=st.ideas.indexOf(i);k<0?st.ideas.push(i):st.ideas.splice(k,1);save();redo()});const a=$('#egMineAdd');if(a)a.onclick=()=>{const v=($('#egMine').value||'').trim().slice(0,90);if(!v)return;st.mine.push(v);st.mine=st.mine.slice(-20);save();toast('تمت إضافة اقتراحك');redo()}}
 function startEgCup(){egStop();egR=null;const st=egSt();
