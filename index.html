@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.161">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.163">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
@@ -2381,6 +2381,7 @@ function coachRender(){
  const clubSelect=$('#coachClubSelect');if(clubSelect)clubSelect.onchange=()=>{if(clubSelect.value!==m.identity.clubName){coachSelectEgyptClub(clubSelect.value);m.cupStage=0;save();toast('تم اختيار '+clubSelect.value+' وبدء جدول دوري جديد.');coachRender()}};
  app.querySelectorAll('[data-coach-management]').forEach(b=>b.onclick=()=>coachOpenManagementDetail(b.dataset.coachManagement));
  $('#egCupOpen').onclick=()=>startEgCup();
+ const cafBtn=document.createElement('button');cafBtn.className='sec';cafBtn.textContent='🌍 دخول كأس الكونفدرالية الإفريقية';cafBtn.style.cssText='display:flex;width:100%;margin-top:9px';$('#egCupOpen').insertAdjacentElement('afterend',cafBtn);cafBtn.onclick=()=>startCafConfedCup();
  const resume=$('#coachResume');if(resume)resume.onclick=()=>startCoachChallenge(true);
  return;
  }
@@ -4361,6 +4362,7 @@ function egDash(){if(!egR||document.querySelector('.eg-ov'))return;const r=egR,m
   background:var(--secbg) !important;
 }
 </style>
+<script src="./confederation-cup.js"></script>
 </body></html>
 
 <style id="notice-controls-v5115">
