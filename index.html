@@ -1975,12 +1975,12 @@ function coachEgyptCupQualify(){
  c.phase='quarters';coachEgyptCupPlayKnockout('quarters')
 }
 function coachEgyptCupPlayKnockout(stage){
- const c=coachEgyptCupState(),arr=c.knockout[stage];if(!arr)return;
+ const c=coachEgyptCupState(),raw=c.knockout[stage];if(!raw)return;const arr=Array.isArray(raw)?raw:[raw];
  for(const match of arr){if(match.winner)continue;if(match.a===c.chosen||match.b===c.chosen){c.currentMatch={kind:stage,round:stage==='quarters'?'ربع النهائي':stage==='semis'?'نصف النهائي':stage==='final'?'النهائي':'المركز الثالث',opponent:match.a===c.chosen?match.b:match.a,opponentGoals:Math.floor(Math.random()*3),playerGoals:0,correct:0,questionIndex:0,questions:coachEgyptCupQuestions(3,stage),time:stage==='quarters'?12:stage==='semis'?10:stage==='third'?9:8};coachEgyptCupRender();return}}
  coachEgyptCupSimulateRemaining(stage);coachEgyptCupAdvance(stage)
 }
 function coachEgyptCupSimulateRemaining(stage){
- const c=coachEgyptCupState();(c.knockout[stage]||[]).forEach(m=>{if(!m.winner){const a=Math.floor(Math.random()*4),b=Math.floor(Math.random()*4);m.winner=a>=b?m.a:m.b;m.score=a+' - '+b}})
+ const c=coachEgyptCupState(),raw=c.knockout[stage],arr=Array.isArray(raw)?raw:(raw?[raw]:[]);arr.forEach(m=>{if(!m.winner){const a=Math.floor(Math.random()*4),b=Math.floor(Math.random()*4);m.winner=a>=b?m.a:m.b;m.score=a+' - '+b}})
 }
 async function coachEgyptCupAdvance(stage){
  const c=coachEgyptCupState();
@@ -2017,7 +2017,7 @@ function coachEgyptCupArchive(){
  m.egyptCupHistory=m.egyptCupHistory.slice(0,20);c.archived=true;coachEgyptCupSave();
 }
 function coachEgyptCupRetryAward(){const c=coachEgyptCupState();if(!c||c.rewardClaimed)return;c.rewardPending=false;coachEgyptCupAward().then(()=>{coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender()})}
-function coachEgyptCupFindFixture(c){const a=c.knockout[c.currentMatch.kind];return a.find(x=>(x.a===c.chosen&&x.b===c.currentMatch.opponent)||(x.b===c.chosen&&x.a===c.currentMatch.opponent))}
+function coachEgyptCupFindFixture(c){const raw=c.knockout[c.currentMatch.kind],arr=Array.isArray(raw)?raw:(raw?[raw]:[]);return arr.find(x=>(x.a===c.chosen&&x.b===c.currentMatch.opponent)||(x.b===c.chosen&&x.a===c.currentMatch.opponent))}
 async function coachEgyptCupResolveMatch(){
  const c=coachEgyptCupState(),m=c.currentMatch;if(!m)return;
  const score=m.playerGoals+' - '+m.opponentGoals;
@@ -2047,7 +2047,7 @@ function coachEgyptCupShootoutKick(direction){
  }
  coachEgyptCupSave();coachEgyptCupRender()
 }
-function coachEgyptCupShootoutMarkup(c,m){const sh=m.shootout;return '<section class="cup-shootout"><div class="mini">حسم المباراة بركلات الترجيح</div><h2>'+coachEscape(c.chosen)+' '+sh.player+' - '+sh.opponent+' '+coachEscape(m.opponent)+'</h2><p>الركلة '+Math.min(sh.round+1,5)+' • اختر اتجاه التسديد</p><div class="cup-shootout-choices"><button class="play" data-cup-shot="left">يسار</button><button class="play" data-cup-shot="center">المنتصف</button><button class="play" data-cup-shot="right">يمين</button></div><p class="mini">كل فريق ينفذ 5 ركلات، ثم ركلة إضافية عند استمرار التعادل.</p></section>'}
+function coachEgyptCupShootoutMarkup(c,m){const sh=m.shootout;return '<section class="cup-shootout"><div class="mini">حسم المباراة بركلات الترجيح</div><h2>'+coachEscape(c.chosen)+' '+sh.player+' - '+sh.opponent+' '+coachEscape(m.opponent)+'</h2><p>الركلة '+(sh.round<5?sh.round+1:'إضافية '+(sh.round-4))+' • اختر اتجاه التسديد</p><div class="cup-shootout-choices"><button class="play" data-cup-shot="left">يسار</button><button class="play" data-cup-shot="center">المنتصف</button><button class="play" data-cup-shot="right">يمين</button></div><p class="mini">كل فريق ينفذ 5 ركلات، ثم ركلة إضافية عند استمرار التعادل.</p></section>'}
 function coachEgyptCupAnswer(index){
  const c=coachEgyptCupState(),m=c&&c.currentMatch;if(!m||m.answered)return;
  clearInterval(window.__coachEgyptCupTimer);window.__coachEgyptCupTimer=null;
