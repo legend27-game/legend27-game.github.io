@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-197-egypt-dedicated-team-picker';
+const CACHE_NAME = 'legend27-v5-198-egypt-caf-true-parity';
 
 const APP_SHELL = [
   './manifest.webmanifest',
