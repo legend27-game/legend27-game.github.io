@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-189-egypt-cup-matching-caf';
+const CACHE_NAME = 'legend27-v5-190-egypt-caf-dimensions';
 
 const APP_SHELL = [
   './manifest.webmanifest',
