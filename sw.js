@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-187-cup-layout-parity';
+const CACHE_NAME = 'legend27-v5-188-shared-cup-selection';
 
 const APP_SHELL = [
   './manifest.webmanifest',
