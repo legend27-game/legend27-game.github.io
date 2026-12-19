@@ -4512,6 +4512,27 @@ function egFinish(){const r=egR,K=r.ko;egStop();egSt().save=null;['qf','sf','tp'
  if(place){sWin();confetti(place===1?160:90);vib([60,40,90])}else sNo();
  $('#egExit').onclick=egExit;$('#egBack').onclick=egExit;$('#egAgain').onclick=startEgCup;}
 
+/* Egypt Cup sizing parity with CAF Confederation Cup mobile screens */
+#app .coach-screen.eg{width:calc(100% - 24px)!important;max-width:520px!important;padding:12px 0 calc(24px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-head{min-height:52px!important;margin:0 0 16px!important;padding:8px 4px 12px!important;gap:10px!important}
+#app .coach-screen.eg .coach-head .pill{min-height:44px!important;padding:10px 14px!important;font-size:12px!important;display:flex!important;align-items:center!important}
+#app .coach-screen.eg .coach-hero{padding:20px 16px!important;margin:12px 0!important;border-radius:22px!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-hero h1{font-size:26px!important;line-height:1.35!important;margin:8px 0!important}
+#app .coach-screen.eg .coach-hero p{font-size:14px!important;line-height:1.8!important;margin:8px 0!important}
+#app .coach-screen.eg .coach-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:16px!important}
+#app .coach-screen.eg .coach-stats>div{min-height:96px!important;padding:12px 5px!important;border-radius:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-panel{padding:20px!important;margin:12px 0!important;border-radius:22px!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-panel h3{font-size:20px!important;line-height:1.5!important;margin:0 0 14px!important}
+#app .coach-screen.eg .coach-panel>p{font-size:14px!important;line-height:1.8!important}
+#app .coach-screen.eg .eg-diff{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#app .coach-screen.eg .eg-diff .eg-chip{width:100%!important;min-width:0!important;min-height:92px!important;padding:16px 10px!important;border-radius:18px!important;font-size:17px!important;line-height:1.5!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#app .coach-screen.eg .coach-option{width:100%!important;min-width:0!important;min-height:84px!important;padding:13px!important;border-radius:14px!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-option b{font-size:14px!important;line-height:1.5!important}
+#app .coach-screen.eg .coach-option small{font-size:11px!important;line-height:1.55!important}
+#app .coach-screen.eg button.play{width:100%!important;min-height:50px!important;padding:14px!important;border-radius:15px!important;font-size:15px!important;box-sizing:border-box!important}
+@media(max-width:390px){#app .coach-screen.eg{width:calc(100% - 24px)!important}#app .coach-screen.eg .coach-panel{padding:16px!important}#app .coach-screen.eg .eg-diff .eg-chip{min-height:82px!important;font-size:15px!important}}
+
 /* Egypt Cup: fresh open knockout draw on every new tournament. */
 EGR.r32={n:4,t:15,tier:0,name:'دور الـ32'};EGR.r16={n:4,t:15,tier:0,name:'دور الـ16'};
 EGR.f={n:5,t:8,tier:3,name:'النهائي'};
