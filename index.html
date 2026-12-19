@@ -1992,7 +1992,7 @@ async function coachEgyptCupAdvance(stage){
  if(stage==='semis'){
   const sm=c.knockout.semis,won=sm.find(x=>x.winner===c.chosen),own=sm.find(x=>x.a===c.chosen||x.b===c.chosen),other=sm.find(x=>x!==own),otherLoser=other?(other.a===other.winner?other.b:other.a):null,otherWinner=other?.winner;
   if(won){c.knockout.final={a:won.winner,b:otherWinner,winner:null};c.knockout.third={a:own.a===c.chosen?own.b:own.a,b:otherLoser,winner:null};c.phase='final';coachEgyptCupPlayKnockout('final')}
-  else{c.knockout.third={a:c.chosen,b:otherLoser,winner:null};c.phase='third';coachEgyptCupPlayKnockout('third')}
+  else{c.knockout.final={a:own.winner,b:otherWinner,winner:null};coachEgyptCupSimulateRemaining('final');c.knockout.third={a:c.chosen,b:otherLoser,winner:null};c.phase='third';coachEgyptCupPlayKnockout('third')}
   return
  }
  if(stage==='third'){c.medal=c.knockout.third.winner===c.chosen?'bronze':'fourth';c.phase='complete';await coachEgyptCupAward();coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender();return}
