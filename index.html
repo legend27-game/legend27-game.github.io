@@ -4421,22 +4421,22 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 
 /* ===== بطولة كأس مصر (داخل تحدي المدرب) ===== */
 const EGC=[
-['الأهلي','#d71920','#fff','#fff',93],['المصرية للاتصالات','#1d4f91','#fff','#fff',68],
-['فاركو','#d11f1f','#111','#fff',62],['تليفونات بني سويف','#168b52','#fff','#fff',61],
-['البنك الأهلي','#7a1f8a','#e8e8e8','#fff',73],['بورفؤاد','#d8a52b','#153a71','#fff',60],
-['إنبي','#1b5fb0','#e9eef5','#fff',71],['المقاولون العرب','#f5a300','#222','#222',69],
-['بتروجت','#f26b21','#222','#fff',70],['وادي دجلة','#e6c21a','#222','#222',67],
-['مودرن سبورت','#a52a2a','#fff','#fff',66],['القناة','#e5c52b','#174a9b','#fff',60],
-['الجونة','#00a1a1','#fff','#fff',67],['بترول أسيوط','#e0a72e','#173d78','#fff',58],
-['بيراميدز','#58b9e8','#0b2a4a','#06223d',88],['مسار','#1c8b73','#fff','#fff',59],
-['الزمالك','#fff','#d71920','#c0121b',90],['بلدية المحلة','#c51d2a','#fff','#fff',63],
-['سيراميكا كليوباترا','#8c1d40','#f0c24b','#fff',80],['أبو قير للأسمدة','#f0a526','#163c72','#fff',60],
-['طلائع الجيش','#1f6b3a','#c9a227','#fff',66],['السكة الحديد','#d6a72b','#1e355c','#fff',59],
-['الاتحاد السكندري','#1c9c4e','#fff','#fff',74],['كهرباء الإسماعيلية','#e4c629','#1b4a8c','#fff',58],
-['حرس الحدود','#d8b52b','#183b72','#fff',64],['الإسماعيلي','#f2c200','#1d3c9a','#14307f',72],
-['سموحة','#1c4e9b','#fff','#fff',68],['غزل المحلة','#f4d40b','#0b6b33','#0b6b33',68],
-['زد','#ff7a00','#1a1a1a','#fff',75],['ألو إيجيبت','#244d86','#f2c02e','#fff',58],
-['المصري','#1c9c4e','#111','#fff',78],['دكرنس','#d5a72b','#183e72','#fff',57]
+['الأهلي','#d71920','#fff','#fff',93],['الزمالك','#fff','#d71920','#c0121b',90],
+['بيراميدز','#58b9e8','#0b2a4a','#06223d',88],['الاتحاد السكندري','#1c9c4e','#fff','#fff',74],
+['الجونة','#00a1a1','#fff','#fff',67],['البنك الأهلي','#7a1f8a','#e8e8e8','#fff',73],
+['سموحة','#1c4e9b','#fff','#fff',68],['إنبي','#1b5fb0','#e9eef5','#fff',71],
+['سيراميكا كليوباترا','#8c1d40','#f0c24b','#fff',80],['المصري','#1c9c4e','#111','#fff',78],
+['بتروجت السويس','#f26b21','#222','#fff',70],['القناة','#e5c52b','#174a9b','#fff',60],
+['بترول أسيوط','#e0a72e','#173d78','#fff',58],['كهرباء الإسماعيلية','#e4c629','#1b4a8c','#fff',58],
+['زد','#ff7a00','#1a1a1a','#fff',75],['المقاولون العرب','#f5a300','#222','#222',69],
+['السكة الحديد','#d6a72b','#1e355c','#fff',59],['مصر للتأمين','#234a83','#fff','#fff',57],
+['الداخلية','#233d70','#d6b53a','#fff',60],['غزل المحلة','#f4d40b','#0b6b33','#0b6b33',68],
+['اتحاد الشرطة','#234b7a','#fff','#fff',58],['بورفؤاد','#d8a52b','#153a71','#fff',60],
+['المنيا','#c51f2a','#fff','#fff',58],['بروكسي','#2b9a70','#fff','#fff',57],
+['أبو قير للأسمدة','#f0a526','#163c72','#fff',60],['مصر المقاصة','#1d6a9a','#fff','#fff',59],
+['دلفي','#234d88','#e6c52b','#fff',57],['سمنود','#d5a72b','#183e72','#fff',56],
+['المصرية للاتصالات','#1d4f91','#fff','#fff',68],['المصري للتأمين','#234a83','#fff','#fff',56],
+['القناة الرياضي','#e5c52b','#174a9b','#fff',58],['طلائع الجيش','#1f6b3a','#c9a227','#fff',66]
 ];
 const EGR={g:{n:3,t:15,tier:0,name:'دور المجموعات'},qf:{n:4,t:12,tier:1,name:'ربع النهائي'},sf:{n:4,t:10,tier:2,name:'نصف النهائي'},tp:{n:4,t:10,tier:2,name:'المركز الثالث'},f:{n:5,t:8,tier:3,name:'النهائي'}};
 const EGTIER=[['EGY','GEN','NT','AFCON','WORLD'],['EGY','GEN','NT','AFCON','WORLD','EPL','LALIGA','CL'],null];
@@ -4453,7 +4453,7 @@ const egExit=()=>{egStop();try{if(egR)egSave()}catch(e){}egR=null;if(typeof star
 const egAbandon=()=>{if(!confirm('هل تريد إنهاء بطولة كأس مصر الحالية دون احتساب نتيجة أو مكافأة والبدء من جديد؟'))return;egStop();egSt().save=null;save();egR=null;startEgCup()};
 function egValidSave(x){return !!(x&&x.version===2&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&Array.isArray(x.groups)&&x.groups.length===4&&['g','qf','sf','tp','f'].includes(x.stage)&&Array.isArray(x.used));}
 function startEgCup(){egStop();egR=null;const st=egSt();if(st.save&&!egValidSave(st.save)){st.save=null;save()}
- egS(`${egHead('اختيار الفريق')}<section class="coach-hero"><div class="eg-logo">${egLogo(92)}</div><div class="mini">LEGEND 27 • EGYPT CUP</div><h1>بطولة كأس مصر</h1><p>16 فريقًا • قرعة مفتوحة • دور الـ16 ثم ربع النهائي ونصف النهائي والنهائي. الشعارات غير رسمية ومستوحاة من ألوان الأطقم.</p><div class="coach-stats"><div><b>🥇 ${st.gold}</b><small>ذهب</small></div><div><b>🥈 ${st.silver}</b><small>فضة</small></div><div><b>🥉 ${st.bronze}</b><small>برونز</small></div></div></section>${st.save?`<button class="play" id="egResume">▶ استكمال البطولة المحفوظة (${coachEscape(EGC[st.save.me][0])} • ${EGR[st.save.stage].name})</button>`:''}<section class="coach-panel"><h3>🎯 نظام الأسئلة التلقائي</h3><p class="eg-note">أسئلة متنوعة تبدأ بالسهولة وتتدرج للصعوبة حسب دور البطولة.</p></section><section class="coach-panel"><h3>وضع اللعب</h3><div class="eg-diff eg-2"><button class="sec eg-chip ${egTwo?'':'on'}" data-egtwo="0">👤 لاعب واحد</button><button class="sec eg-chip ${egTwo?'on':''}" data-egtwo="1">👥 لاعبان (جهاز واحد)</button></div><p class="eg-note">في وضع اللاعبين: الثاني يلعب مكان الخصم في مبارياتك بالتناوب، ولا جوكرات.</p></section>${egTwo?`<section class="coach-panel"><h3>أسماء اللاعبين</h3>${[0,1].map(k=>`<input class="eg-nm" data-egnm="${k}" maxlength="14" value="${coachEscape(egNm[k])}" placeholder="اسم اللاعب ${k+1}">`).join('')}</section>`:''}<section class="coach-panel"><h3>اختر فريقك وأكمل به للنهاية</h3><div class="coach-options">${EGC.map((c,i)=>`<button class="coach-option eg-team" data-egteam="${i}">${egCrest(i,38)}<b>${egN(i)}</b><small>القوة ${c[4]}</small></button>`).join('')}</div></section>`);
+ egS(`${egHead('اختيار الفريق')}<section class="coach-hero"><div class="eg-logo">${egLogo(92)}</div><div class="mini">LEGEND 27 • EGYPT CUP 2026/27</div><h1>بطولة كأس مصر</h1><p>32 فريقًا • قرعة مفتوحة • دور الـ32 ثم دور الـ16 وربع النهائي ونصف النهائي والنهائي. الشعارات غير رسمية ومستوحاة من ألوان الأطقم.</p><div class="coach-stats"><div><b>🥇 ${st.gold}</b><small>ذهب</small></div><div><b>🥈 ${st.silver}</b><small>فضة</small></div><div><b>🥉 ${st.bronze}</b><small>برونز</small></div></div></section>${st.save?`<button class="play" id="egResume">▶ استكمال البطولة المحفوظة (${coachEscape(EGC[st.save.me][0])} • ${EGR[st.save.stage].name})</button>`:''}<section class="coach-panel"><h3>🎯 نظام الأسئلة التلقائي</h3><p class="eg-note">أسئلة متنوعة تبدأ بالسهولة وتتدرج للصعوبة حسب دور البطولة.</p></section><section class="coach-panel"><h3>وضع اللعب</h3><div class="eg-diff eg-2"><button class="sec eg-chip ${egTwo?'':'on'}" data-egtwo="0">👤 لاعب واحد</button><button class="sec eg-chip ${egTwo?'on':''}" data-egtwo="1">👥 لاعبان (جهاز واحد)</button></div><p class="eg-note">في وضع اللاعبين: الثاني يلعب مكان الخصم في مبارياتك بالتناوب، ولا جوكرات.</p></section>${egTwo?`<section class="coach-panel"><h3>أسماء اللاعبين</h3>${[0,1].map(k=>`<input class="eg-nm" data-egnm="${k}" maxlength="14" value="${coachEscape(egNm[k])}" placeholder="اسم اللاعب ${k+1}">`).join('')}</section>`:''}<section class="coach-panel"><h3>اختر فريقك وأكمل به للنهاية</h3><div class="coach-options">${EGC.map((c,i)=>`<button class="coach-option eg-team" data-egteam="${i}">${egCrest(i,38)}<b>${egN(i)}</b><small>القوة ${c[4]}</small></button>`).join('')}</div></section>`);
  $('#egExit').onclick=egExit;app.querySelectorAll('[data-egteam]').forEach(b=>b.onclick=()=>egBegin(+b.dataset.egteam));app.querySelectorAll('[data-egnm]').forEach(i=>i.oninput=()=>{egNm[+i.dataset.egnm]=i.value});const rs=$('#egResume');if(rs)rs.onclick=egResume;app.querySelectorAll('[data-egtwo]').forEach(b=>b.onclick=()=>{egTwo=b.dataset.egtwo==='1';startEgCup()});}
 function egSave(){if(!egR)return;egR.version=3;egSt().save={...egR,m:null,used:[...egR.used]};save()}
 function egResume(){const s=egSt().save;if(!egValidSave(s)){egSt().save=null;save();startEgCup();return}egStop();egR={...s,used:new Set(s.used),m:null};if(egR.stage==='g')egR.md>=3?egGroupEnd():egGroupScreen();else egKO()}
