@@ -1932,8 +1932,8 @@ function coachEgyptCupSave(){save()}
 function coachEgyptCupScore(team,goals,against){team.played++;team.gf+=goals;team.ga+=against;team.gd=team.gf-team.ga;if(goals>against)team.points+=3;else if(goals===against)team.points++}
 function coachEgyptCupTable(g){return g.teams.slice().sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.correct-a.correct||a.name.localeCompare(b.name,'ar'))}
 function coachEgyptCupBadge(name){const c=COACH_EGYPT_COLORS[name]||['#66736b','#fff'];return '<span class="cup-crest" style="background:'+c[0]+';color:'+c[1]+'">'+coachEscape(String(name||'؟').slice(0,1))+'</span>'}
-function coachEgyptCupCreate(){
- const m=coachData().manager,chosen=m.identity.clubName,all=coachEgyptClubs().filter(x=>x!==chosen),teams=[chosen,...coachEgyptCupShuffle(all).slice(0,15)];
+function coachEgyptCupCreate(selectedClub){
+ const m=coachData().manager,chosen=coachEgyptClubs().includes(selectedClub)?selectedClub:m.identity.clubName,all=coachEgyptClubs().filter(x=>x!==chosen),teams=[chosen,...coachEgyptCupShuffle(all).slice(0,15)];
  if(teams.length<16){toast('قائمة الأندية تحتاج إلى 16 ناديًا على الأقل');return}
  const shuffled=coachEgyptCupShuffle(teams),groups=[];
  for(let i=0;i<4;i++){const names=shuffled.slice(i*4,i*4+4);groups.push({name:String.fromCharCode(65+i),teams:names.map(name=>({name,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,gd:0,points:0,correct:0})),fixtures:[]})}
@@ -2069,11 +2069,11 @@ function coachEgyptCupStartScreen(){
  clearInterval(window.__coachEgyptCupTimer);const c=coachEgyptCupState(),m=coachData().manager;
  cur='coach-egypt-cup';
  const active=c&&['groups','quarters','semis','third','final'].includes(c.phase);
- shell('<main class="coach-screen cup-screen"><div class="coach-head"><button class="sec" id="cupExit">رجوع</button><span class="pill">COACH CHALLENGE</span></div><section class="coach-hero"><div class="coach-ball">🏆⚽</div><div class="mini">EGYPT CUP EXPERIENCE</div><h1>بطولة كأس مصر</h1><p>اختر ناديك من أندية مصر، واجمع النقاط في المجموعات قبل طريق النهائي.</p></section><section class="coach-panel"><div class="mini">النادي الممثل في البطولة</div><h2>'+coachEgyptCupBadge(m.identity.clubName)+coachEscape(m.identity.clubName)+'</h2><p class="muted">شعار رمزي بألوان النادي، دون استخدام الشعار الرسمي.</p>'+(active?'<button class="play" id="cupResume">استكمال البطولة</button>':'<button class="play" id="cupStart">ابدأ كأس مصر</button>')+(c?'<button class="sec" id="cupRestart">بدء بطولة جديدة</button>':'')+'</section><section class="coach-panel"><h3>نظام البطولة</h3><p>4 مجموعات × 4 أندية • مباراتان لكل فريق • الفوز 3 نقاط والتعادل نقطة • الأول والثاني يتأهلان • ربع نهائي ونصف نهائي ونهائي ومباراة ثالث ورابع.</p><p>المجموعات: 15 ثانية للسؤال • ربع النهائي: 12 • نصف النهائي: 10 • النهائي: 8 ثوانٍ.</p><p>جوكر حذف اختيار واحد وجوكر تجميد الوقت 3 ثوانٍ، كل منهما مرة واحدة في البطولة.</p></section></main>',false);
+ shell('<main class="coach-screen cup-screen"><div class="coach-head"><button class="sec" id="cupExit">رجوع</button><span class="pill">COACH CHALLENGE</span></div><section class="coach-hero"><div class="coach-ball">🏆⚽</div><div class="mini">EGYPT CUP EXPERIENCE</div><h1>بطولة كأس مصر</h1><p>اختر ناديك من أندية مصر، واجمع النقاط في المجموعات قبل طريق النهائي.</p></section><section class="coach-panel"><div class="mini">اختيار النادي المشارك</div><h2>'+coachEgyptCupBadge(m.identity.clubName)+coachEscape(m.identity.clubName)+'</h2><p class="muted">اختار ناديك للبطولة بشكل مستقل عن نادي مسيرتك.</p>'+(active?'<button class="play" id="cupResume">استكمال البطولة</button>':'<label for="cupClubSelect">النادي</label><select id="cupClubSelect" class="sec" style="width:100%;padding:12px;margin:8px 0">'+coachEgyptClubs().map(n=>'<option value="'+coachEscape(n)+'" '+(n===m.identity.clubName?'selected':'')+'>'+coachEscape(n)+'</option>').join('')+'</select><button class="play" id="cupStart">ابدأ كأس مصر</button>')+(c?'<button class="sec" id="cupRestart">بدء بطولة جديدة</button>':'')+'</section><section class="coach-panel"><h3>نظام البطولة</h3><p>4 مجموعات × 4 أندية • مباراتان لكل فريق • الفوز 3 نقاط والتعادل نقطة • الأول والثاني يتأهلان • ربع نهائي ونصف نهائي ونهائي ومباراة ثالث ورابع.</p><p>المجموعات: 15 ثانية للسؤال • ربع النهائي: 12 • نصف النهائي: 10 • النهائي: 8 ثوانٍ.</p><p>جوكر حذف اختيار واحد وجوكر تجميد الوقت 3 ثوانٍ، كل منهما مرة واحدة في البطولة.</p></section></main>',false);
  document.getElementById('cupExit').onclick=()=>coachRender();
- const start=document.getElementById('cupStart');if(start)start.onclick=coachEgyptCupCreate;
+ const start=document.getElementById('cupStart');if(start)start.onclick=()=>coachEgyptCupCreate(document.getElementById('cupClubSelect')?.value);
  const resume=document.getElementById('cupResume');if(resume)resume.onclick=()=>coachEgyptCupRender();
- const restart=document.getElementById('cupRestart');if(restart)restart.onclick=()=>coachEgyptCupCreate()
+ const restart=document.getElementById('cupRestart');if(restart)restart.onclick=()=>coachEgyptCupCreate(document.getElementById('cupClubSelect')?.value||m.identity.clubName)
 }
 
 function startCoachChallenge(resume=false,careerMatch=false){
