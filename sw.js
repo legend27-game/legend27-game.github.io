@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-201-caf-confed-ui-parity';;
+const CACHE_NAME = 'legend27-v5-202-caf-confed-vs-final';;
 
 const APP_SHELL = [
   './manifest.webmanifest',
