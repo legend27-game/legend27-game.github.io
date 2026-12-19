@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-195-egypt-full-page-card-parity';
+const CACHE_NAME = 'legend27-v5-196-egypt-team-card-horizontal';
 
 const APP_SHELL = [
   './manifest.webmanifest',
