@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-186-egypt-cup-club-list-fix';
+const CACHE_NAME = 'legend27-v5-187-cup-layout-parity';
 
 const APP_SHELL = [
   './manifest.webmanifest',
