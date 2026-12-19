@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-157-egypt-tournaments';
+const CACHE_NAME = 'legend27-v5-158-egypt-tournament-mode';
 
 const APP_SHELL = [
   './manifest.webmanifest',
