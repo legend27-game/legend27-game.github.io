@@ -1,9 +1,8 @@
-const CACHE_NAME = 'legend27-v5-161-cup-reward-guard';
+const CACHE_NAME = 'legend27-v5-162-main-app-icon';
 
 const APP_SHELL = [
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
+  './logo.webp',
   './privacy-policy.html'
 ];
 
