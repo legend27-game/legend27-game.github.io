@@ -951,10 +951,10 @@ html.profile-view input{background:var(--barbg);border-color:var(--line);color:v
 }
 #app .coach-screen.eg .coach-hero p{font-size:13px!important;line-height:1.85!important;margin:8px 0!important}
 #app .coach-screen.eg .coach-panel{
- padding:20px!important;margin:12px 0!important;border-radius:20px!important;
+ padding:20px!important;margin:12px 0!important;border-radius:22px!important;
  box-sizing:border-box!important;
 }
-#app .coach-screen.eg .coach-panel h3{font-size:16px!important;line-height:1.5!important;margin:0 0 12px!important}
+#app .coach-screen.eg .coach-panel h3{font-size:20px!important;line-height:1.5!important;margin:0 0 14px!important}
 #app .coach-screen.eg .coach-panel p{font-size:12px!important;line-height:1.8!important}
 #app .coach-screen.eg button.play,
 #app .coach-screen.eg button#egGo,
@@ -983,6 +983,8 @@ html.profile-view input{background:var(--barbg);border-color:var(--line);color:v
  border-radius:14px!important;box-sizing:border-box!important;
 }
 #app .coach-screen.eg .eg-score{min-height:92px!important;padding:14px!important;border-radius:16px!important}
+#app .coach-screen.eg .ec-match{min-height:50px!important;padding:10px 12px!important;border:1px solid var(--line)!important;border-radius:12px!important;margin:7px 0!important;box-sizing:border-box!important}
+#app .coach-screen.eg .ec-team-card,#app .coach-screen.eg .eg-team-card{width:100%!important;min-width:0!important;min-height:84px!important;padding:13px!important;border-radius:14px!important;box-sizing:border-box!important}
 #app .coach-screen.eg .coach-answer-list{display:grid!important;gap:8px!important;margin-top:12px!important}
 #app .coach-screen.eg .coach-answer-list .coach-answer{
  width:100%!important;min-height:48px!important;margin:0!important;padding:12px 14px!important;
@@ -2344,7 +2346,7 @@ function coachEgyptCupRender(){
  const c=coachEgyptCupStore(),r=c.active;if(!r)return;
  const selected=coachEgyptCupTeam(r.groups[0].teams[0].id);
  const css='<style>.ec-badge{width:30px;height:30px;display:inline-grid;place-items:center;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--ec1),var(--ec2));color:var(--ec2);border:1px solid var(--ec1);font-weight:900}.ec-table{overflow:hidden;border:1px solid var(--line);border-radius:13px;margin-top:10px}.ec-row{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(6,25px);gap:4px;align-items:center;padding:8px 5px;border-bottom:1px solid var(--line);font-size:10px;text-align:center}.ec-row:last-child{border:0}.ec-th{color:var(--mut);font-weight:800;background:var(--secbg)}.ec-th span:first-child{grid-column:span 2;text-align:right}.ec-row .ec-name{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.ec-qualified{background:#1d8b4b18}.ec-timer{font-size:27px;font-weight:900;color:var(--acc);direction:ltr}.ec-choice{width:100%;text-align:right;margin:6px 0;padding:12px!important;min-height:46px}.ec-choice:disabled{opacity:.65}.ec-jokers{display:flex;gap:7px}.ec-jokers button{flex:1;font-size:11px}.ec-score{font-size:32px;font-weight:900;direction:ltr}.ec-groups{display:grid;gap:10px}.ec-match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid var(--line);font-size:12px}.ec-medal{font-size:42px}.ec-muted{font-size:11px;color:var(--mut)}</style>';
- const head='<main class="coach-screen">'+css+'<div class="coach-head"><button class="sec" id="ecExit">رجوع</button><span class="pill">EGYPT CUP • 2026</span></div>';
+ const head='<main class="coach-screen eg">'+css+'<div class="coach-head"><button class="sec" id="ecExit">رجوع</button><span class="pill">EGYPT CUP • 2026</span></div>';
  const back=()=>{coachEgyptCupPersist();coachRun={phase:'setup',careerMatch:false,formation:'4231',tactic:'balanced'};coachRender()};
  if(r.phase==='match'){
   const m=r.match,q=m.questions[m.questionIndex],seconds=m.timeLimit,choices=keeperShuffle([q.a,...q.w]),left=m.timeLeft==null?seconds:m.timeLeft;
