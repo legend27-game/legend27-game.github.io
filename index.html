@@ -3,7 +3,35 @@
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
-<script>(function(){try{var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));var recovery=q.get('type')==='recovery'||h.get('type')==='recovery';if(recovery){location.replace(location.origin+location.pathname.replace(/\/$/,'')+'/owner/'+location.search+location.hash)}}catch(e){}})();</script>
+<script>(function(){try{var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));var recovery=q.get('type')==='recovery'||h.get('type')==='recovery';if(recovery){location.replace(location.origin+location.pathname.replace(/\/$/,'')+'/owner/'+location.search+location.hash)}}catch(e){}})();
+/* Egypt Cup: no official third-place match; bronze is a game-only honorary ranking. */
+function egNextStage(pm){
+ const r=egR,K=r.ko,st=r.stage,lost=!!(pm&&pm.w!==r.me);
+ if(st==='r32'){if(lost){r.out='r32';return egFinish()}K.r16=[];for(let i=0;i<16;i+=2)K.r16.push({a:K.r32[i].w,b:K.r32[i+1].w,ga:null,gb:null,w:null,l:null,pen:false});r.stage='r16';return egKO()}
+ if(st==='r16'){if(lost){r.out='r16';return egFinish()}K.qf=[];for(let i=0;i<8;i+=2)K.qf.push({a:K.r16[i].w,b:K.r16[i+1].w,ga:null,gb:null,w:null,l:null,pen:false});r.stage='qf';return egKO()}
+ if(st==='qf'){if(lost){r.out='qf';return egFinish()}K.sf=[{a:K.qf[0].w,b:K.qf[1].w,ga:null,gb:null,w:null,l:null,pen:false},{a:K.qf[2].w,b:K.qf[3].w,ga:null,gb:null,w:null,l:null,pen:false}];r.stage='sf';return egKO()}
+ if(st==='sf'){K.f=[{a:K.sf[0].w,b:K.sf[1].w,ga:null,gb:null,w:null,l:null,pen:false}];r.stage='f';return egKO()}
+ if(st==='f')return egFinish();
+}
+function egFinish(){
+ const r=egR,K=r.ko;egStop();
+ const sim=(arr,key)=>(arr||[]).forEach(m=>{if(m&&m.w==null)egSimKO(m,key)});
+ if(!K.r16.length){K.r16=[];for(let i=0;i<16;i+=2){const a=K.r32[i]?.w,b=K.r32[i+1]?.w;if(a!=null&&b!=null)K.r16.push({a,b,ga:null,gb:null,w:null,l:null,pen:false})}}sim(K.r16,'r16');
+ if(!K.qf.length){K.qf=[];for(let i=0;i<8;i+=2){const a=K.r16[i]?.w,b=K.r16[i+1]?.w;if(a!=null&&b!=null)K.qf.push({a,b,ga:null,gb:null,w:null,l:null,pen:false})}}sim(K.qf,'qf');
+ if(!K.sf.length){K.sf=[];for(let i=0;i<4;i+=2){const a=K.qf[i]?.w,b=K.qf[i+1]?.w;if(a!=null&&b!=null)K.sf.push({a,b,ga:null,gb:null,w:null,l:null,pen:false})}}sim(K.sf,'sf');
+ if(!K.f.length)K.f=[{a:K.sf[0]?.w,b:K.sf[1]?.w,ga:null,gb:null,w:null,l:null,pen:false}];sim(K.f,'f');egSt().save=null;
+ const F=K.f[0],me=r.me,losers=(K.sf||[]).filter(m=>m&&m.l!=null);
+ const third=losers.slice().sort((x,y)=>{const score=m=>{const own=m.w===m.a?m.gb:m.ga,opp=m.w===m.a?m.ga:m.gb;return (own-opp)*100+EGC[m.l][4]};return score(y)-score(x)})[0]?.l;
+ const place=F?.w===me?1:F?.l===me?2:third===me?3:0,st=egSt();
+ if(place===1)st.gold++;else if(place===2)st.silver++;else if(place===3)st.bronze++;
+ const dm=r.two?.5:1,xp=Math.round([15,150,100,70][place]*dm),coins=Math.round([8,100,60,40][place]*dm);add(xp,coins);save();
+ const med=['','🥇','🥈','🥉'][place],title=['خرجت من البطولة','بطل كأس مصر!','وصيف البطولة','المركز الثالث الشرفي'][place],out={r32:'خرجت من دور الـ32',r16:'خرجت من دور الـ16',qf:'خرجت من ربع النهائي'}[r.out]||'لم تصل إلى منصة التتويج';
+ egS(egHead('نهاية البطولة')+'<section class="coach-hero coach-final"><div class="coach-ball">'+(place?med:'🏁')+'</div><div class="mini">EGYPT CUP • FULL TIME</div><h1>'+title+'</h1><p>'+egCrest(me,24)+' '+egN(me)+(place?'':' • '+out)+'</p><div class="coach-stats"><div><b>+'+xp+'</b><small>XP</small></div><div><b>+'+coins+'</b><small>عملات</small></div><div><b>'+st.gold+'🥇 '+st.silver+'🥈 '+st.bronze+'🥉</b><small>إنجازاتك</small></div></div></section><section class="coach-panel"><h3>🏅 منصة التتويج</h3><div class="coach-report"><span>🥇 الأول</span><b>'+egCrest(F.w,18)+' '+egN(F.w)+'</b></div><div class="coach-report"><span>🥈 الثاني</span><b>'+egCrest(F.l,18)+' '+egN(F.l)+'</b></div><div class="coach-report"><span>🥉 الثالث الشرفي</span><b>'+egCrest(third,18)+' '+egN(third)+'</b></div></section><section class="coach-panel"><h3>مسار البطولة</h3>'+egBracket()+'</section><button class="play" id="egAgain">بطولة جديدة بقرعة مختلفة</button><button class="sec" id="egBack">العودة لطور المدرب</button>');
+ if(place){sWin();confetti(place===1?160:90);vib([60,40,90])}else sNo();
+ $('#egExit').onclick=egExit;$('#egBack').onclick=egExit;$('#egAgain').onclick=startEgCup;
+}
+
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" media="print" onload="this.media='all'">
 <title>LEGEND 27 | اصنع أسطورتك الكروية</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/webp" href="logo.webp"><link rel="apple-touch-icon" href="logo.webp">
