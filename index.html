@@ -1996,7 +1996,7 @@ async function coachEgyptCupAdvance(stage){
   return
  }
  if(stage==='third'){c.medal=c.knockout.third.winner===c.chosen?'bronze':'fourth';c.phase='complete';await coachEgyptCupAward();coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender();return}
- if(stage==='final'){c.medal=c.knockout.final.winner===c.chosen?'gold':'silver';c.phase='complete';await coachEgyptCupAward();coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender();return}
+ if(stage==='final'){coachEgyptCupSimulateRemaining('third');c.medal=c.knockout.final.winner===c.chosen?'gold':'silver';c.phase='complete';await coachEgyptCupAward();coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender();return}
 }
 async function coachEgyptCupAward(){
  const c=coachEgyptCupState();if(!c||c.rewardClaimed||c.rewardPending||!['gold','silver','bronze'].includes(c.medal))return;
