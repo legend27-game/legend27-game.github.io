@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-198-egypt-caf-true-parity';
+const CACHE_NAME = 'legend27-v5-199-caf-startup-fix';
 
 const APP_SHELL = [
   './manifest.webmanifest',
