@@ -2089,7 +2089,7 @@ function coachEgyptCupResolveTie(match,playerWon){
  match.winner=playerWon?match.home:match.away;match.loser=playerWon?match.away:match.home;match.decidedBy='penalties';
 }
 function coachEgyptCupBuildRound(stage,teams){
- const r=coachEgyptCupStore().active,arr=coachEgyptCupShuffle(teams.slice()),matches=[];
+ const r=coachEgyptCupStore().active,arr=teams.slice(),matches=[];
  for(let i=0;i<arr.length;i+=2)matches.push({id:stage+'-'+i,home:arr[i],away:arr[i+1],played:false,winner:null,loser:null,score:null});
  const selected=matches.find(m=>m.home===r.club||m.away===r.club);
  matches.forEach(m=>{
@@ -2108,7 +2108,7 @@ function coachEgyptCupStartR16(){
  const ordered=[];
  for(let i=0;i<8;i+=2){
   const a=coachEgyptCupGroup(i),b=coachEgyptCupGroup(i+1);
-  ordered.push(...coachEgyptCupSortTable(a).slice(0,2).map(t=>t.id),...coachEgyptCupSortTable(b).slice(0,2).map(t=>t.id));
+  const ar=coachEgyptCupSortTable(a),br=coachEgyptCupSortTable(b);ordered.push(ar[0].id,br[1].id,br[0].id,ar[1].id);
  }
  const unique=ordered.filter(id=>qualified.includes(id));
  coachEgyptCupBuildRound('r16',unique);
@@ -2141,14 +2141,29 @@ function coachEgyptCupAdvance(stage,won){
  }
  coachEgyptCupPersist();coachEgyptCupRender();
 }
-function coachEgyptCupFinishReward(){
- const c=coachEgyptCupStore(),r=c.active;if(!r||r.rewarded)return;
+async function coachEgyptCupFinishReward(){
+ const c=coachEgyptCupStore(),r=c.active;if(!r||r.rewarded)return true;
  const rewards={1:{coins:1000,xp:300,title:'بطل كأس مصر'},2:{coins:650,xp:200,title:'وصيف كأس مصر'},3:{coins:400,xp:120,title:'المركز الثالث في كأس مصر'}};
  const prize=rewards[r.placement];
- if(prize){add(prize.xp,prize.coins);coachData().manager.managerTrophies.push({title:prize.title,at:Date.now(),club:coachIdentitySnapshot()});rewardNotice('مكافأة كأس مصر','حصلت على '+prize.coins+' عملة و '+prize.xp+' XP.','🏆')}
- r.rewarded=true;
+ if(prize){
+  try{
+   const user=await cloudAccount();
+   if(user){
+    const {data,error}=await getSb().rpc('legend27_claim_egypt_cup_prize',{p_tournament_id:r.id,p_placement:r.placement});
+    if(error)throw error;
+    D.coins=Number(data?.coins??D.coins);D.xp=Number(data?.xp??D.xp);save();
+    try{await refreshCloudWallet()}catch(e){console.warn('Egypt Cup wallet refresh failed after committed reward',e)}
+   }else if(cloudWalletActive){throw new Error('CLOUD_AUTH_UNAVAILABLE')}
+   else add(prize.xp,prize.coins);
+   coachData().manager.managerTrophies.push({title:prize.title,at:Date.now(),club:coachIdentitySnapshot()});
+   rewardNotice('مكافأة كأس مصر','حصلت على '+prize.coins+' عملة و '+prize.xp+' XP.','🏆');
+  }catch(e){
+   r.rewardPending=false;r.rewardError=String(e?.message||e?.code||'REWARD_FAILED');coachEgyptCupPersist();return false;
+  }
+ }
+ r.rewardPending=false;r.rewarded=true;r.rewardError=null;
  c.history.unshift({at:new Date().toISOString(),club:r.club,placement:r.placement||null,medal:r.medal||r.phase,reward:prize?prize.coins:0,group:r.groups[0]?.label||'A'});
- c.history=c.history.slice(0,20);coachEgyptCupPersist();
+ c.history=c.history.slice(0,20);coachEgyptCupPersist();return true;
 }
 function coachEgyptCupTableMarkup(group){
  const rows=coachEgyptCupSortTable(group);
@@ -2158,7 +2173,7 @@ function coachEgyptCupRender(){
  if(coachEgyptCupTimer){clearInterval(coachEgyptCupTimer);coachEgyptCupTimer=null}
  const c=coachEgyptCupStore(),r=c.active;if(!r)return;
  const selected=coachEgyptCupTeam(r.groups[0].teams[0].id);
- const css='<style>.ec-badge{width:30px;height:30px;display:inline-grid;place-items:center;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--ec1),var(--ec2));color:var(--ec2);border:1px solid var(--ec1);font-weight:900}.ec-table{overflow:hidden;border:1px solid var(--line);border-radius:13px;margin-top:10px}.ec-row{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(5,25px);gap:4px;align-items:center;padding:8px 5px;border-bottom:1px solid var(--line);font-size:10px;text-align:center}.ec-row:last-child{border:0}.ec-th{color:var(--mut);font-weight:800;background:var(--secbg)}.ec-row .ec-name{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.ec-qualified{background:#1d8b4b18}.ec-timer{font-size:27px;font-weight:900;color:var(--acc);direction:ltr}.ec-choice{width:100%;text-align:right;margin:6px 0;padding:12px!important;min-height:46px}.ec-choice:disabled{opacity:.65}.ec-jokers{display:flex;gap:7px}.ec-jokers button{flex:1;font-size:11px}.ec-score{font-size:32px;font-weight:900;direction:ltr}.ec-groups{display:grid;gap:10px}.ec-match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid var(--line);font-size:12px}.ec-medal{font-size:42px}.ec-muted{font-size:11px;color:var(--mut)}</style>';
+ const css='<style>.ec-badge{width:30px;height:30px;display:inline-grid;place-items:center;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--ec1),var(--ec2));color:var(--ec2);border:1px solid var(--ec1);font-weight:900}.ec-table{overflow:hidden;border:1px solid var(--line);border-radius:13px;margin-top:10px}.ec-row{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(6,25px);gap:4px;align-items:center;padding:8px 5px;border-bottom:1px solid var(--line);font-size:10px;text-align:center}.ec-row:last-child{border:0}.ec-th{color:var(--mut);font-weight:800;background:var(--secbg)}.ec-th span:first-child{grid-column:span 2;text-align:right}.ec-row .ec-name{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.ec-qualified{background:#1d8b4b18}.ec-timer{font-size:27px;font-weight:900;color:var(--acc);direction:ltr}.ec-choice{width:100%;text-align:right;margin:6px 0;padding:12px!important;min-height:46px}.ec-choice:disabled{opacity:.65}.ec-jokers{display:flex;gap:7px}.ec-jokers button{flex:1;font-size:11px}.ec-score{font-size:32px;font-weight:900;direction:ltr}.ec-groups{display:grid;gap:10px}.ec-match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid var(--line);font-size:12px}.ec-medal{font-size:42px}.ec-muted{font-size:11px;color:var(--mut)}</style>';
  const head='<main class="coach-screen">'+css+'<div class="coach-head"><button class="sec" id="ecExit">رجوع</button><span class="pill">EGYPT CUP • 2026</span></div>';
  const back=()=>{coachEgyptCupPersist();coachRun={phase:'setup',careerMatch:false,formation:'4231',tactic:'balanced'};coachRender()};
  if(r.phase==='match'){
@@ -2185,16 +2200,25 @@ function coachEgyptCupRender(){
   $('#ecPlayNext').onclick=()=>{const f=g.fixtures.find(x=>!x.played&&(x.home===g.teams[0].id||x.away===g.teams[0].id));if(f)coachEgyptCupNextGroupMatch();else coachEgyptCupCompleteGroups()};
  }else if(r.phase==='groups-result'){
   const g=coachEgyptCupGroup(0),table=coachEgyptCupSortTable(g);
-  shell(head+'<section class="coach-hero"><div class="ec-medal">🎟️</div><h2>'+(r.qualified.includes(r.clubTeamId||selected.id)?'تأهلت للأدوار الإقصائية':'نهاية دور المجموعات')+'</h2><p>يتأهل أول وثاني كل مجموعة إلى دور الـ16.</p></section><section class="coach-panel"><h3>الترتيب النهائي للمجموعة A</h3>'+coachEgyptCupTableMarkup(g)+'<button class="play" id="ecStartR16">بدء دور الـ16</button></section></main>',false);
+  shell(head+'<section class="coach-hero"><div class="ec-medal">🎟️</div><h2>اكتمل دور المجموعات</h2><p>يتأهل أول وثاني كل مجموعة إلى دور الـ16.</p></section><section class="coach-panel"><h3>ترتيب المجموعات الثماني</h3>'+r.groups.map(gr=>'<div style="margin:12px 0"><b>المجموعة '+gr.label+'</b>'+coachEgyptCupTableMarkup(gr)+'</div>').join('')+'<button class="play" id="ecStartR16">بدء دور الـ16</button></section></main>',false);
   $('#ecStartR16').onclick=()=>coachEgyptCupStartR16();
  }else if(r.phase==='eliminated'){
   shell(head+'<section class="coach-hero"><div class="ec-medal">🏁</div><h2>انتهت رحلتك في كأس مصر</h2><p>'+coachEscape(r.medal||'لم يحالفك التوفيق هذه المرة')+'</p></section><button class="play" id="ecNew">بدء بطولة جديدة</button></main>',false);
   $('#ecNew').onclick=()=>coachEgyptCupNew();
  }else if(r.phase==='finished'){
-  coachEgyptCupFinishReward();
+  if(!r.rewarded&&!r.rewardError){
+   if(!r.rewardPending){
+    r.rewardPending=true;coachEgyptCupPersist();
+    shell(head+'<section class="coach-hero"><div class="ec-medal">🏆</div><h2>تسجيل نتيجة البطولة</h2><p>جاري إضافة مكافأتك إلى المحفظة وحفظ التتويج...</p></section></main>',false);
+    coachEgyptCupFinishReward().then(ok=>{r.rewardPending=false;if(!ok)r.rewardError=r.rewardError||'REWARD_FAILED';coachEgyptCupPersist();coachEgyptCupRender()});
+   }else shell(head+'<section class="coach-hero"><h2>جاري تسجيل المكافأة...</h2></section></main>',false);
+   return;
+  }
   const p=r.placement,medal=p===1?'🥇':p===2?'🥈':p===3?'🥉':'🏅',reward=p===1?1000:p===2?650:p===3?400:0;
-  shell(head+'<section class="coach-hero"><div class="ec-medal">'+medal+'</div><div class="mini">EGYPT CUP • FINAL STANDINGS</div><h1>'+(p===1?'بطل كأس مصر':p===2?'وصيف كأس مصر':p===3?'المركز الثالث':'المركز الرابع')+'</h1><h2>'+coachEscape(r.club)+'</h2><p>أحسنت! انتهت البطولة وتم حفظ إنجازك.</p><div class="coach-stats"><div><b>'+(p||4)+'</b><small>المركز</small></div><div><b>'+reward+'</b><small>عملة المكافأة</small></div><div><b>'+ (p===1?300:p===2?200:p===3?120:0)+'</b><small>XP</small></div></div></section><section class="coach-panel"><h3>منصة التتويج</h3><div class="coach-career-grid"><div class="coach-career-tile"><b>🥇 الأول</b><small>1000 عملة + 300 XP</small></div><div class="coach-career-tile"><b>🥈 الثاني</b><small>650 عملة + 200 XP</small></div><div class="coach-career-tile"><b>🥉 الثالث</b><small>400 عملة + 120 XP</small></div></div></section><button class="play" id="ecNew">🏆 بطولة جديدة</button><button class="sec" id="ecBack" style="width:100%;margin-top:8px">العودة لتحدي المدرب</button></main>',false);
+  const rewardError=r.rewardError==='DAILY_CUP_REWARD_LIMIT'?'وصلت إلى الحد اليومي لمكافآت كأس مصر. يمكنك إعادة المحاولة غدًا.':r.rewardError?'تعذر تسجيل المكافأة في المحفظة السحابية. اضغط لإعادة المحاولة.':'تم تسجيل المكافأة بنجاح.';
+  shell(head+'<section class="coach-hero"><div class="ec-medal">'+medal+'</div><div class="mini">EGYPT CUP • FINAL STANDINGS</div><h1>'+(p===1?'بطل كأس مصر':p===2?'وصيف كأس مصر':p===3?'المركز الثالث':'المركز الرابع')+'</h1><h2>'+coachEscape(r.club)+'</h2><p>أحسنت! انتهت البطولة وتم حفظ إنجازك.</p><div class="coach-stats"><div><b>'+(p||4)+'</b><small>المركز</small></div><div><b>'+reward+'</b><small>عملة المكافأة</small></div><div><b>'+ (p===1?300:p===2?200:p===3?120:0)+'</b><small>XP</small></div></div><p class="ec-muted">'+rewardError+'</p></section><section class="coach-panel"><h3>منصة التتويج</h3><div class="coach-career-grid"><div class="coach-career-tile"><b>🥇 الأول</b><small>1000 عملة + 300 XP</small></div><div class="coach-career-tile"><b>🥈 الثاني</b><small>650 عملة + 200 XP</small></div><div class="coach-career-tile"><b>🥉 الثالث</b><small>400 عملة + 120 XP</small></div></div></section>'+(r.rewardError?'<button class="play" id="ecRetryReward">إعادة محاولة تسجيل المكافأة</button>':'')+'<button class="play" id="ecNew">🏆 بطولة جديدة</button><button class="sec" id="ecBack" style="width:100%;margin-top:8px">العودة لتحدي المدرب</button></main>',false);
   $('#ecNew').onclick=()=>coachEgyptCupNew();$('#ecBack').onclick=back;
+  $('#ecRetryReward')?.addEventListener('click',()=>{r.rewardError=null;r.rewardPending=false;coachEgyptCupRender()});
  }else if(r.phase==='waiting-final'){
   shell(head+'<section class="coach-hero"><div class="ec-medal">🏆</div><h2>وصلت إلى النهائي!</h2><p>استعد للمباراة النهائية على كأس مصر.</p><button class="play" id="ecPlayFinal">خوض النهائي</button></section></main>',false);
   $('#ecPlayFinal').onclick=()=>coachEgyptCupStartMatch(r.roundMatches.find(m=>m.played&&m.winner!==r.club)?.winner||'المتأهل الآخر','final');
