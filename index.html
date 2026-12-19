@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.181">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.182">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
@@ -2473,12 +2473,12 @@ function coachEgyptCupTeam(id){const r=coachEgyptCupStore().active;return (r?.te
 function coachEgyptCupStartPlacementMatch(stage){const r=coachEgyptCupStore().active,oppId=stage==='final'?r.finalOpponentId:r.thirdOpponentId;if(!oppId)return;const m={id:stage+'-placement',home:r.clubTeamId,away:oppId,played:false,winner:null,loser:null,score:null};r.bracket[stage]=[m];r.roundMatches=[m];coachEgyptCupStartMatch(coachEgyptCupTeam(oppId)?.name||'المتأهل الآخر',stage,m.id)}
 
 /* ===== EGYPT CUP MAIN SCREEN: OFFICIAL KNOCKOUT FLOW ===== */
-function egValidSave(x){return !!(x&&x.version===4&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&['r32','r16','qf','sf','tp','f'].includes(x.stage)&&Array.isArray(x.used)&&x.ko&&Array.isArray(x.ko.r32))}
+function egValidSave(x){return !!(x&&x.version===4&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&['r32','r16','qf','sf','f'].includes(x.stage)&&Array.isArray(x.used)&&x.ko&&Array.isArray(x.ko.r32))}
 function egSave(){if(!egR)return;egR.version=4;egSt().save={...egR,m:null,used:[...egR.used]};save()}
 function egResume(){const x=egSt().save;if(!egValidSave(x)){egSt().save=null;save();startEgCup();return}egStop();egR={...x,used:new Set(x.used),m:null};egDrawScreen()}
 function egBegin(me){
  const draw=egShuf([...EGC.keys()]);
- egR={version:4,me,stage:'r32',ko:{r32:[],r16:[],qf:[],sf:[],tp:[],f:[]},used:new Set(),jk:{fifty:1,freeze:1},log:[],out:null,two:egTwo,nm:[egNm[0].trim()||'اللاعب 1',egNm[1].trim()||'اللاعب 2'],st:{q:0,ok:0,best:0,goals:0,hat:0}};
+ egR={version:4,me,stage:'r32',ko:{r32:[],r16:[],qf:[],sf:[],f:[]},used:new Set(),jk:{fifty:1,freeze:1},log:[],out:null,two:egTwo,nm:[egNm[0].trim()||'اللاعب 1',egNm[1].trim()||'اللاعب 2'],st:{q:0,ok:0,best:0,goals:0,hat:0}};
  for(let i=0;i<32;i+=2)egR.ko.r32.push({a:draw[i],b:draw[i+1],ga:null,gb:null,w:null,l:null,pen:false});
  egSt().played++;save();egDrawScreen();
 }
@@ -4438,7 +4438,7 @@ const EGC=[
 ['السكة الحديد','#d6a72b','#1e355c','#fff',59],['دلفي','#234d88','#e6c52b','#fff',57],
 ['المصرية للاتصالات','#1d4f91','#fff','#fff',68],['القناة','#e5c52b','#174a9b','#fff',60]
 ];
-const EGR={g:{n:3,t:15,tier:0,name:'دور المجموعات'},qf:{n:4,t:12,tier:1,name:'ربع النهائي'},sf:{n:4,t:10,tier:2,name:'نصف النهائي'},tp:{n:4,t:10,tier:2,name:'المركز الثالث'},f:{n:5,t:8,tier:3,name:'النهائي'}};
+const EGR={r32:{n:3,t:15,tier:0,name:'دور الـ32'},r16:{n:4,t:12,tier:1,name:'دور الـ16'},qf:{n:4,t:10,tier:2,name:'ربع النهائي'},sf:{n:4,t:9,tier:2,name:'نصف النهائي'},f:{n:5,t:8,tier:3,name:'النهائي'}};
 const EGTIER=[['EGY','GEN','NT','AFCON','WORLD'],['EGY','GEN','NT','AFCON','WORLD','EPL','LALIGA','CL'],null];
 const egLogoIn='<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="40" r="13" fill="currentColor" opacity=".3"/><polygon points="22,54 34,74 10,74" opacity=".55" fill="currentColor"/><polygon points="22,54 22,74 10,74" fill="currentColor" opacity=".9"/><polygon points="78,54 90,74 66,74" opacity=".55" fill="currentColor"/><polygon points="78,54 78,74 66,74" fill="currentColor" opacity=".9"/><polygon points="50,22 76,74 50,74" opacity=".55" fill="currentColor"/><polygon points="50,22 50,74 24,74" fill="currentColor"/><path d="M12 77H88" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M30 85h40" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/>';
 const egLogo=s=>`<svg class="eg-lg" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">${egLogoIn}</svg>`;
@@ -4492,7 +4492,7 @@ function egKO(){egSave();const r=egR,st=r.stage,ms=r.ko[st];const pm=ms.find(m=>
  if(!pm){after();return}
  const c=EGR[st];egS(`${egHead(c.name)}${egStepper()}<section class="coach-panel coach-event"><div class="mini">${c.name}</div><h3>${egCrest(pm.a,28)} ${egN(pm.a)} × ${egN(pm.b)} ${egCrest(pm.b,28)}</h3><p>${c.n} أسئلة • ${c.t} ثوانٍ لكل سؤال • التعادل يُحسم بركلات الترجيح بأسئلة إضافية</p></section><section class="coach-panel"><h3>مسار البطولة</h3>${egBracket()}</section><button class="play" id="egGo">ابدأ المباراة</button>`);
  $('#egExit').onclick=egExit;$('#egGo').onclick=()=>{const opp=pm.a===r.me?pm.b:pm.a;egMatch(r.me,opp,st,true,res=>{pm.ga=pm.a===r.me?res.ga:res.gb;pm.gb=pm.a===r.me?res.gb:res.ga;pm.w=res.win?r.me:opp;pm.l=res.win?opp:r.me;pm.pen=res.pen;r.log.push({a:pm.a,b:pm.b,ga:pm.ga,gb:pm.gb,k:st,pen:res.pen,pw:pm.w===pm.a});after()})}}
-const egBracket=()=>{const r=egR;return ['r32','r16','qf','sf','tp','f'].filter(s=>r.ko[s]).map(s=>`<h4>${EGR[s].name}</h4>${r.ko[s].map(m=>`<div class="coach-report"><span>${egCrest(m.a,16)} ${egN(m.a)}</span><b>${m.w!=null?m.ga+' - '+m.gb+(m.pen?' (ترجيح)':''):'×'}</b><span>${egN(m.b)} ${egCrest(m.b,16)}</span></div>`).join('')}`).join('')};
+const egBracket=()=>{const r=egR;return ['r32','r16','qf','sf','f'].filter(s=>r.ko[s]).map(s=>`<h4>${EGR[s].name}</h4>${r.ko[s].map(m=>`<div class="coach-report"><span>${egCrest(m.a,16)} ${egN(m.a)}</span><b>${m.w!=null?m.ga+' - '+m.gb+(m.pen?' (ترجيح)':''):'×'}</b><span>${egN(m.b)} ${egCrest(m.b,16)}</span></div>`).join('')}`).join('')};
 function egNextStage(pm){const r=egR,st=r.stage,K=r.ko,me=r.me;const lost=pm&&pm.w!==me;
  if(st==='qf'){K.sf=[{a:K.qf[0].w,b:K.qf[1].w},{a:K.qf[2].w,b:K.qf[3].w}];if(lost){r.out='qf';return egFinish()}r.stage='sf'}
  else if(st==='sf'){K.tp=[{a:K.sf[0].l,b:K.sf[1].l}];K.f=[{a:K.sf[0].w,b:K.sf[1].w}];r.stage='tp'}
