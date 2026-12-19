@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-174-cup-dashboard-controls';
+const CACHE_NAME = 'legend27-v5-175-caf-entry-parity';
 
 const APP_SHELL = [
   './manifest.webmanifest',
