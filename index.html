@@ -2397,10 +2397,10 @@ function coachEgyptCupAdvanceReal(stage,won){
   const otherSemi=r.roundMatches.find(x=>x.winner!==r.clubTeamId);
   if(won){
    const finalOpp=coachEgyptCupTeam(otherSemi?.winner);
-   r.phase='waiting-final';r.finalOpponent=finalOpp?.name||'المتأهل الآخر';
+   r.phase='waiting-final';r.finalOpponent=finalOpp?.name||'المتأهل الآخر';r.finalOpponentId=otherSemi?.winner||null;
   }else{
    const thirdOpp=coachEgyptCupTeam(otherSemi?.loser);
-   r.phase='waiting-third';r.thirdOpponent=thirdOpp?.name||'المتأهل الآخر';
+   r.phase='waiting-third';r.thirdOpponent=thirdOpp?.name||'المتأهل الآخر';r.thirdOpponentId=otherSemi?.loser||null;
   }
  }else if(stage==='final'){
   r.placement=won?1:2;r.medal=won?'المركز الأول 🥇':'المركز الثاني 🥈';r.phase='finished';
@@ -2455,7 +2455,7 @@ function coachEgyptCupRender(){
  }else if(r.phase==='waiting-final'||r.phase==='waiting-third'){
   const final=r.phase==='waiting-final',opp=final?r.finalOpponent:r.thirdOpponent;
   shell(head+'<section class="coach-hero"><div class="ec-medal">'+(final?'🏆':'🥉')+'</div><h2>'+(final?'وصلت إلى نهائي كأس مصر':'مباراة المركز الثالث')+'</h2><p>'+coachEscape(r.club)+' × '+coachEscape(opp)+'</p><button class="play" id="ecPlayNext">'+(final?'خوض النهائي':'خوض مباراة المركز الثالث')+'</button></section>'+bracketHTML+'</main>',false);
-  $('#ecPlayNext').onclick=()=>coachEgyptCupStartMatch(opp,final?'final':'third');
+  $('#ecPlayNext').onclick=()=>coachEgyptCupStartPlacementMatch(final?'final':'third');
  }else if(r.phase==='eliminated'){
   shell(head+'<section class="coach-hero"><div class="ec-medal">🏁</div><h2>انتهى مشوارك في كأس مصر</h2><p>'+coachEscape(r.medal||'لم يحالفك التوفيق')+'</p></section>'+bracketHTML+'<button class="play" id="ecNew">بطولة جديدة</button></main>',false);$('#ecNew').onclick=coachEgyptCupNew;
  }else if(r.phase==='finished'){
@@ -2470,6 +2470,7 @@ function coachEgyptCupRender(){
 }
 
 function coachEgyptCupTeam(id){const r=coachEgyptCupStore().active;return (r?.teams||[]).find(t=>t.id===id)||null}
+function coachEgyptCupStartPlacementMatch(stage){const r=coachEgyptCupStore().active,oppId=stage==='final'?r.finalOpponentId:r.thirdOpponentId;if(!oppId)return;const m={id:stage+'-placement',home:r.clubTeamId,away:oppId,played:false,winner:null,loser:null,score:null};r.bracket[stage]=[m];r.roundMatches=[m];coachEgyptCupStartMatch(coachEgyptCupTeam(oppId)?.name||'المتأهل الآخر',stage,m.id)}
 function coachManagementDetailAction(act){
  const m=coachData().manager,r=coachRun;let msg='';
  if(act.startsWith('tactic:')){m.tacticalStyle=act.split(':')[1];msg='تم اعتماد الخطة التكتيكية الجديدة.'}
