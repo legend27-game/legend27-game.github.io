@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-162-main-app-icon';
+const CACHE_NAME = 'legend27-v5-163-confederation-cup';
 
 const APP_SHELL = [
   './manifest.webmanifest',
