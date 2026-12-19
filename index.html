@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.184">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="app-version" content="5.185">
 <meta name="theme-color" content="#111514"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="LEGEND 27 | اصنع أسطورتك الكروية"><meta property="og:description" content="تحديات وأسئلة كرة القدم ومنافسة الأصدقاء"><meta property="og:image" content="https://legend27-game.github.io/logo.webp"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://legend27-game.github.io/logo.webp">
 <meta name="theme-color" content="#0b1f17">
@@ -1914,7 +1914,7 @@ function coachLeagueNew(){
  if(!clubs.includes(m.identity.clubName))coachSelectEgyptClub(clubs[0]);
  const selected=m.identity.clubName,ordered=[selected,...clubs.filter(x=>x!==selected)];
  const teams=ordered.map((name,i)=>{const rec=coachClubRecord(name,1,0);return {id:i,name,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,points:0,colors:rec.colors||COACH_EGYPT_COLORS[name]||['#777777','#ffffff'],stadium:rec.stadium||('ملعب '+name)}});
- return {version:5,season:Number(m.domesticSeasonNumber)||1,currentRound:0,division:1,group:0,teams,fixtures:coachMakeFixtures(20),history:[],seasonHistory:Array.isArray(m.domesticLeagueHistory)?m.domesticLeagueHistory:[],groupsLabel:'الدوري المصري الممتاز • 20 ناديًا',lastMovement:null};
+ return {version:6,season:Number(m.domesticSeasonNumber)||1,currentRound:0,division:1,group:0,teams,fixtures:coachMakeFixtures(20),history:[],seasonHistory:Array.isArray(m.domesticLeagueHistory)?m.domesticLeagueHistory:[],groupsLabel:'الدوري المصري الممتاز • 20 ناديًا',lastMovement:null};
 }
 function coachLeagueState(){
  const c=coachData(),m=c.manager;
@@ -4580,12 +4580,12 @@ function egDash(){if(!egR||document.querySelector('.eg-ov'))return;const r=egR,m
 
 
 /* ===== FINAL EGYPT CUP FORMAT OVERRIDES: 32-TEAM KNOCKOUT ===== */
-function egValidSave(x){return !!(x&&x.version===5&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&['r32','r16','qf','sf','f'].includes(x.stage)&&Array.isArray(x.used)&&x.ko&&Array.isArray(x.ko.r32))}
-function egSave(){if(!egR)return;egR.version=5;egSt().save={...egR,m:null,used:[...egR.used]};save()}
+function egValidSave(x){return !!(x&&x.version===6&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&['r32','r16','qf','sf','f'].includes(x.stage)&&Array.isArray(x.used)&&x.ko&&Array.isArray(x.ko.r32))}
+function egSave(){if(!egR)return;egR.version=6;egSt().save={...egR,m:null,used:[...egR.used]};save()}
 function egResume(){const x=egSt().save;if(!egValidSave(x)){egSt().save=null;save();startEgCup();return}egStop();egR={...x,used:new Set(x.used),m:null};egDrawScreen()}
 function egBegin(me){
  const draw=egShuf([...EGC.keys()]);
- egR={version:5,me,stage:'r32',ko:{r32:[],r16:[],qf:[],sf:[],tp:[],f:[]},used:new Set(),jk:{fifty:1,freeze:1},log:[],out:null,two:egTwo,nm:[egNm[0].trim()||'اللاعب 1',egNm[1].trim()||'اللاعب 2'],st:{q:0,ok:0,best:0,goals:0,hat:0}};
+ egR={version:6,me,stage:'r32',ko:{r32:[],r16:[],qf:[],sf:[],tp:[],f:[]},used:new Set(),jk:{fifty:1,freeze:1},log:[],out:null,two:egTwo,nm:[egNm[0].trim()||'اللاعب 1',egNm[1].trim()||'اللاعب 2'],st:{q:0,ok:0,best:0,goals:0,hat:0}};
  for(let i=0;i<32;i+=2)egR.ko.r32.push({a:draw[i],b:draw[i+1],ga:null,gb:null,w:null,l:null,pen:false});
  egSt().played++;save();egDrawScreen();
 }
@@ -4638,12 +4638,12 @@ function egFinish(){
 
 
 /* Final main-draw rules: 32 clubs, single-elimination rounds. */
-function egValidSave(x){return !!(x&&x.version===5&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&['r32','r16','qf','sf','tp','f'].includes(x.stage)&&Array.isArray(x.used)&&x.ko&&Array.isArray(x.ko.r32))}
-function egSave(){if(!egR)return;egR.version=5;egSt().save={...egR,m:null,used:[...egR.used]};save()}
+function egValidSave(x){return !!(x&&x.version===6&&Number.isInteger(x.me)&&x.me>=0&&x.me<EGC.length&&['r32','r16','qf','sf','tp','f'].includes(x.stage)&&Array.isArray(x.used)&&x.ko&&Array.isArray(x.ko.r32))}
+function egSave(){if(!egR)return;egR.version=6;egSt().save={...egR,m:null,used:[...egR.used]};save()}
 function egResume(){const x=egSt().save;if(!egValidSave(x)){egSt().save=null;save();startEgCup();return}egStop();egR={...x,used:new Set(x.used),m:null};egDrawScreen()}
 function egBegin(me){
  const draw=egShuf([...EGC.keys()]);
- egR={version:5,me,stage:'r32',ko:{r32:[],r16:[],qf:[],sf:[],tp:[],f:[]},used:new Set(),jk:{fifty:1,freeze:1},log:[],out:null,two:egTwo,nm:[egNm[0].trim()||'اللاعب 1',egNm[1].trim()||'اللاعب 2'],st:{q:0,ok:0,best:0,goals:0,hat:0}};
+ egR={version:6,me,stage:'r32',ko:{r32:[],r16:[],qf:[],sf:[],tp:[],f:[]},used:new Set(),jk:{fifty:1,freeze:1},log:[],out:null,two:egTwo,nm:[egNm[0].trim()||'اللاعب 1',egNm[1].trim()||'اللاعب 2'],st:{q:0,ok:0,best:0,goals:0,hat:0}};
  for(let i=0;i<32;i+=2)egR.ko.r32.push({a:draw[i],b:draw[i+1],ga:null,gb:null,w:null,l:null,pen:false});
  egSt().played++;save();egDrawScreen();
 }
