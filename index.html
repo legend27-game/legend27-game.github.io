@@ -3103,7 +3103,27 @@ function renderWaitingRoom(players=[],room=null){
  .room-player-slot b{font-size:11px;color:var(--acc)}
  #roomConnection,#onlineConnection{padding:8px 10px;border-radius:10px;text-align:center;font-size:11px;margin:8px 0;background:var(--opt);color:var(--mut)}
  #roomConnection[data-state=offline],#onlineConnection[data-state=offline]{color:#ffbd75;border:1px solid #a66b35}
- </style>
+ /* Egypt Cup sizing parity with CAF Confederation Cup mobile screens */
+#app .coach-screen.eg{width:calc(100% - 24px)!important;max-width:520px!important;padding:12px 0 calc(24px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-head{min-height:52px!important;margin:0 0 16px!important;padding:8px 4px 12px!important;gap:10px!important}
+#app .coach-screen.eg .coach-head .pill{min-height:44px!important;padding:10px 14px!important;font-size:12px!important;display:flex!important;align-items:center!important}
+#app .coach-screen.eg .coach-hero{padding:20px 16px!important;margin:12px 0!important;border-radius:22px!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-hero h1{font-size:26px!important;line-height:1.35!important;margin:8px 0!important}
+#app .coach-screen.eg .coach-hero p{font-size:14px!important;line-height:1.8!important;margin:8px 0!important}
+#app .coach-screen.eg .coach-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:16px!important}
+#app .coach-screen.eg .coach-stats>div{min-height:96px!important;padding:12px 5px!important;border-radius:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-panel{padding:20px!important;margin:12px 0!important;border-radius:22px!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-panel h3{font-size:20px!important;line-height:1.5!important;margin:0 0 14px!important}
+#app .coach-screen.eg .coach-panel>p{font-size:14px!important;line-height:1.8!important}
+#app .coach-screen.eg .eg-diff{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#app .coach-screen.eg .eg-diff .eg-chip{width:100%!important;min-width:0!important;min-height:92px!important;padding:16px 10px!important;border-radius:18px!important;font-size:17px!important;line-height:1.5!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#app .coach-screen.eg .coach-option{width:100%!important;min-width:0!important;min-height:84px!important;padding:13px!important;border-radius:14px!important;box-sizing:border-box!important}
+#app .coach-screen.eg .coach-option b{font-size:14px!important;line-height:1.5!important}
+#app .coach-screen.eg .coach-option small{font-size:11px!important;line-height:1.55!important}
+#app .coach-screen.eg button.play{width:100%!important;min-height:50px!important;padding:14px!important;border-radius:15px!important;font-size:15px!important;box-sizing:border-box!important}
+@media(max-width:390px){#app .coach-screen.eg{width:calc(100% - 24px)!important}#app .coach-screen.eg .coach-panel{padding:16px!important}#app .coach-screen.eg .eg-diff .eg-chip{min-height:82px!important;font-size:15px!important}}
+</style>
  <div class="card center" style="margin-top:3vh;padding:20px 14px"><div class="badge-ico">${ic('lock',34)}</div><div class="mini">كود الغرفة</div><div class="room-lobby-code">${esc(onlineRoom.code)}</div><div class="row" style="gap:8px;margin-top:10px"><button class="sec" id="copyRoom" style="flex:1">نسخ الكود</button><button id="shareRoom" style="flex:1">مشاركة الدعوة</button></div><p class="mini">شارك الدعوة مع صديقك ليدخل مباشرة بكود الغرفة</p></div>
  <div id="roomConnection" data-state="online">${navigator.onLine?'الاتصال مستقر — تتم مزامنة الغرفة':'الاتصال غير متاح — سنحاول إعادة الاتصال'}</div>
  <div class="card"><b>إعدادات المباراة</b><div id="roomConfig" class="mini" style="margin-top:8px">${esc(roomSettingsLabel(cfg))}</div></div>
@@ -4511,27 +4531,6 @@ function egFinish(){const r=egR,K=r.ko;egStop();egSt().save=null;['qf','sf','tp'
  egS(`${egHead('نهاية البطولة')}<section class="coach-hero coach-final"><div class="coach-ball">${place?med:'💔'}</div><div class="mini">EGYPT CUP • FULL TIME</div><h1>${title}</h1><p>${egCrest(me,24)} ${egN(me)}${place?'':' • '+({g:'خرجت من دور المجموعات',qf:'خرجت من ربع النهائي',tp:'المركز الرابع'}[r.out||'tp'])}</p><div class="coach-stats"><div><b>+${xp}</b><small>XP</small></div><div><b>+${coins}</b><small>عملات</small></div><div><b>${st.gold}🥇 ${st.silver}🥈 ${st.bronze}🥉</b><small>إنجازاتك</small></div></div></section><section class="coach-panel"><h3>🏅 منصة التتويج</h3><div class="coach-report"><span>🥇 الأول</span><b>${egCrest(F.w,18)} ${egN(F.w)}</b></div><div class="coach-report"><span>🥈 الثاني</span><b>${egCrest(F.l,18)} ${egN(F.l)}</b></div><div class="coach-report"><span>🥉 الثالث</span><b>${egCrest(T.w,18)} ${egN(T.w)}</b></div></section><section class="coach-panel"><h3>📊 إحصائيات مشوارك</h3><div class="coach-career-grid"><div class="coach-career-tile"><b>${r.st.q?Math.round(r.st.ok/r.st.q*100):0}%</b><small>دقة الإجابات</small></div><div class="coach-career-tile"><b>${r.st.goals}</b><small>أهداف سجلتها</small></div><div class="coach-career-tile"><b>🔥${r.st.best}</b><small>أطول سلسلة</small></div></div></section><section class="coach-panel"><h3>المسار الإقصائي</h3>${egBracket()}</section><button class="play" id="egAgain">${place?'بطولة جديدة':'ابدأ بطولة جديدة فورًا'}</button><button class="sec coach-resume" id="egBack">العودة لطور المدرب</button>`);
  if(place){sWin();confetti(place===1?160:90);vib([60,40,90])}else sNo();
  $('#egExit').onclick=egExit;$('#egBack').onclick=egExit;$('#egAgain').onclick=startEgCup;}
-
-/* Egypt Cup sizing parity with CAF Confederation Cup mobile screens */
-#app .coach-screen.eg{width:calc(100% - 24px)!important;max-width:520px!important;padding:12px 0 calc(24px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
-#app .coach-screen.eg .coach-head{min-height:52px!important;margin:0 0 16px!important;padding:8px 4px 12px!important;gap:10px!important}
-#app .coach-screen.eg .coach-head .pill{min-height:44px!important;padding:10px 14px!important;font-size:12px!important;display:flex!important;align-items:center!important}
-#app .coach-screen.eg .coach-hero{padding:20px 16px!important;margin:12px 0!important;border-radius:22px!important;box-sizing:border-box!important}
-#app .coach-screen.eg .coach-hero h1{font-size:26px!important;line-height:1.35!important;margin:8px 0!important}
-#app .coach-screen.eg .coach-hero p{font-size:14px!important;line-height:1.8!important;margin:8px 0!important}
-#app .coach-screen.eg .coach-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:16px!important}
-#app .coach-screen.eg .coach-stats>div{min-height:96px!important;padding:12px 5px!important;border-radius:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
-#app .coach-screen.eg .coach-panel{padding:20px!important;margin:12px 0!important;border-radius:22px!important;box-sizing:border-box!important}
-#app .coach-screen.eg .coach-panel h3{font-size:20px!important;line-height:1.5!important;margin:0 0 14px!important}
-#app .coach-screen.eg .coach-panel>p{font-size:14px!important;line-height:1.8!important}
-#app .coach-screen.eg .eg-diff{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-#app .coach-screen.eg .eg-diff .eg-chip{width:100%!important;min-width:0!important;min-height:92px!important;padding:16px 10px!important;border-radius:18px!important;font-size:17px!important;line-height:1.5!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
-#app .coach-screen.eg .coach-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-#app .coach-screen.eg .coach-option{width:100%!important;min-width:0!important;min-height:84px!important;padding:13px!important;border-radius:14px!important;box-sizing:border-box!important}
-#app .coach-screen.eg .coach-option b{font-size:14px!important;line-height:1.5!important}
-#app .coach-screen.eg .coach-option small{font-size:11px!important;line-height:1.55!important}
-#app .coach-screen.eg button.play{width:100%!important;min-height:50px!important;padding:14px!important;border-radius:15px!important;font-size:15px!important;box-sizing:border-box!important}
-@media(max-width:390px){#app .coach-screen.eg{width:calc(100% - 24px)!important}#app .coach-screen.eg .coach-panel{padding:16px!important}#app .coach-screen.eg .eg-diff .eg-chip{min-height:82px!important;font-size:15px!important}}
 
 /* Egypt Cup: fresh open knockout draw on every new tournament. */
 EGR.r32={n:4,t:15,tier:0,name:'دور الـ32'};EGR.r16={n:4,t:15,tier:0,name:'دور الـ16'};
