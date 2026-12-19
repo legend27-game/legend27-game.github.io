@@ -1,4 +1,4 @@
-const CACHE_NAME = 'legend27-v5-182-real-cup-formats';
+const CACHE_NAME = 'legend27-v5-183-caf-gold-identity';
 
 const APP_SHELL = [
   './manifest.webmanifest',
