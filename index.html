@@ -2003,7 +2003,7 @@ async function coachEgyptCupAward(){
   if(user){
    const {data,error}=await getSb().rpc('legend27_award_egypt_cup',{p_started_at:Number(c.startedAt),p_medal:c.medal});
    if(error)throw error;if(!data||!Number.isFinite(Number(data.coins)))throw new Error('INVALID_CLOUD_WALLET_RESPONSE');
-   D.coins=Number(data.coins);add(r.xp,0);
+   cloudWalletActive=true;D.coins=Number(data.coins);add(r.xp,0);
    try{await refreshCloudWallet()}catch(e){console.warn('Egypt Cup wallet refresh failed after committed award',e)}
   }else{add(r.xp,r.coins)}
   c.rewardClaimed=true;c.rewardPending=false;c.reward={...r,status:'claimed'};coachEgyptCupSave();
@@ -2027,7 +2027,7 @@ async function coachEgyptCupResolveMatch(){
  }
  const fixture=coachEgyptCupFindFixture(c);
  if(fixture){fixture.score=score;fixture.winner=m.playerGoals>m.opponentGoals?c.chosen:m.opponent}
- c.matchHistory.push({round:m.round,opponent:m.opponent,score,result:m.playerGoals>m.opponentGoals?'فوز':'خسارة'});
+ if(m.playerGoals!==m.opponentGoals)c.matchHistory.push({round:m.round,opponent:m.opponent,score,result:m.playerGoals>m.opponentGoals?'فوز':'خسارة'});
  if(m.playerGoals===m.opponentGoals&&m.kind!=='group'){coachEgyptCupBeginShootout();return}
  const won=m.playerGoals>m.opponentGoals;if(fixture)fixture.winner=won?c.chosen:m.opponent;c.currentMatch=null;
  if(!won){if(m.kind==='quarters'){c.phase='eliminated';c.eliminated=true;coachEgyptCupArchive();coachEgyptCupSave();coachEgyptCupRender();return}if(m.kind==='semis'){coachEgyptCupSimulateRemaining('semis');await coachEgyptCupAdvance('semis');return}}
@@ -2087,7 +2087,7 @@ function coachEgyptCupRender(){
  else if(c.phase==='draw'){const reveal=c.groups.map(g=>'<section class="cup-group"><h3>المجموعة '+g.name+'</h3>'+g.teams.map((t,i)=>'<div class="cup-draw-team" style="--draw-i:'+((g.name.charCodeAt(0)-65)*4+i)+'">'+coachEgyptCupBadge(t.name)+coachEscape(t.name)+'</div>').join('')+'</section>').join('');body='<section class="cup-finish"><div style="font-size:42px">🎲</div><h2>القرعة المباشرة</h2><p>تم توزيع 16 ناديًا على 4 مجموعات. شاهد نتيجة القرعة ثم ابدأ المنافسة.</p><div class="cup-draw-grid">'+reveal+'</div><button class="play" id="cupDrawStart">ابدأ مباريات المجموعات</button></section>'}
  else if(c.phase==='complete'||c.phase==='eliminated'){
   const medal={gold:'🥇 الميدالية الذهبية • بطل كأس مصر',silver:'🥈 الميدالية الفضية • الوصيف',bronze:'🥉 الميدالية البرونزية • المركز الثالث',fourth:'المركز الرابع'}[c.medal]||'انتهى مشوارك في البطولة';const reward=c.reward?'<p class="cup-reward">🎁 مكافأتك: '+c.reward.coins+' عملة + '+c.reward.xp+' XP</p>':'';const retry=!c.rewardClaimed&&['gold','silver','bronze'].includes(c.medal)?'<button class="sec" id="cupRetryReward">إعادة محاولة إضافة مكافأة المحفظة</button>':'';
-  body='<section class="cup-finish"><div style="font-size:48px">🏆</div><h2>'+medal+'</h2><p>'+(c.phase==='eliminated'?'خرجت من البطولة. تقدر تبدأ بطولة جديدة فورًا.':'مبروك! تم تسجيل نتيجة مشوارك في كأس مصر.')+'</p>+reward+retry+'<button class="play" id="cupNew">🏆 بطولة جديدة</button><button class="sec" id="cupHome">العودة لتحدي المدرب</button></section>';
+  body='<section class="cup-finish"><div style="font-size:48px">🏆</div><h2>'+medal+'</h2><p>'+(c.phase==='eliminated'?'خرجت من البطولة. تقدر تبدأ بطولة جديدة فورًا.':'مبروك! تم تسجيل نتيجة مشوارك في كأس مصر.')+'</p>'+reward+retry+'<button class="play" id="cupNew">🏆 بطولة جديدة</button><button class="sec" id="cupHome">العودة لتحدي المدرب</button></section>';
  }else{
   const stage={groups:'دور المجموعات',quarters:'ربع النهائي',semis:'نصف النهائي',third:'مباراة المركز الثالث',final:'النهائي'}[c.phase]||'كأس مصر';
   body='<section class="cup-next"><div class="mini">المواجهة القادمة</div><h2>'+stage+'</h2><p>فريقك: '+coachEscape(c.chosen)+'</p><button class="play" id="cupContinue">ابدأ المباراة التالية</button></section>';
