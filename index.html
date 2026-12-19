@@ -1986,7 +1986,7 @@ function coachManagementDetailMarkup(page,m,r){
 }
 
 /* ===== EGYPT CUP • GROUPS + KNOCKOUT MODE ===== */
-let coachEgyptCupTimer=null;
+let coachEgyptCupTimer=null,coachEgyptCupFreezeUntil=0;
 function coachEgyptCupStore(){
  const c=coachData();
  if(!c.egyptCup||typeof c.egyptCup!=='object')c.egyptCup={active:null,history:[]};
@@ -2034,9 +2034,9 @@ function coachEgyptCupSortTable(group){
  return group.teams.slice().sort((a,b)=>{
   if(b.points!==a.points)return b.points-a.points;
   if(b.gd!==a.gd)return b.gd-a.gd;
-  if(b.gf!==a.gf)return b.gf-a.gf;
   const direct=group.fixtures.find(f=>f.played&&((f.home===a.id&&f.away===b.id)||(f.home===b.id&&f.away===a.id)));
   if(direct){const ag=direct.home===a.id?direct.homeGoals:direct.awayGoals,bg=direct.home===a.id?direct.awayGoals:direct.homeGoals;if(ag!==bg)return bg-ag}
+  if(b.gf!==a.gf)return b.gf-a.gf;
   return a.name.localeCompare(b.name,'ar');
  });
 }
@@ -2126,7 +2126,7 @@ function coachEgyptCupAdvance(stage,won){
   if(!won){r.phase='eliminated';r.eliminated=true;r.medal='الخروج من ربع النهائي'}
   else coachEgyptCupBuildRound('sf',r.roundWinners);
  }else if(stage==='sf'){
-  r.semiLoser=won?r.roundLosers.find(x=>x===r.club):r.club;
+  r.semiLoser=won?r.roundLosers.find(x=>x!==r.club):r.club;
   r.semiWinner=won?r.club:r.roundWinners.find(x=>x!==r.club);
   if(won){r.phase='waiting-final';coachEgyptCupBuildRound('final',r.roundWinners)}
   else{
@@ -2152,24 +2152,24 @@ function coachEgyptCupFinishReward(){
 }
 function coachEgyptCupTableMarkup(group){
  const rows=coachEgyptCupSortTable(group);
- return '<div class="ec-table"><div class="ec-row ec-th"><span>النادي</span><span>لعب</span><span>ف</span><span>ت</span><span>خ</span><span>له</span><span>ن</span></div>'+rows.map((t,i)=>'<div class="ec-row '+(i<2?'ec-qualified':'')+'">'+coachEgyptCupBadge(t)+'<b class="ec-name">'+coachEscape(t.name)+'</b><span>'+t.played+'</span><span>'+t.wins+'</span><span>'+t.draws+'</span><span>'+t.losses+'</span><span>'+t.points+'</span></div>').join('')+'</div>';
+ return '<div class="ec-table"><div class="ec-row ec-th"><span>النادي</span><span>لعب</span><span>ف</span><span>ت</span><span>خ</span><span>فارق</span><span>ن</span></div>'+rows.map((t,i)=>'<div class="ec-row '+(i<2?'ec-qualified':'')+'">'+coachEgyptCupBadge(t)+'<b class="ec-name">'+coachEscape(t.name)+'</b><span>'+t.played+'</span><span>'+t.wins+'</span><span>'+t.draws+'</span><span>'+t.losses+'</span><span>'+t.gd+'</span><span>'+t.points+'</span></div>').join('')+'</div>';
 }
 function coachEgyptCupRender(){
  if(coachEgyptCupTimer){clearInterval(coachEgyptCupTimer);coachEgyptCupTimer=null}
  const c=coachEgyptCupStore(),r=c.active;if(!r)return;
  const selected=coachEgyptCupTeam(r.groups[0].teams[0].id);
- const css='<style>.ec-badge{width:30px;height:30px;display:inline-grid;place-items:center;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--ec1),var(--ec2));color:var(--ec2);border:1px solid var(--ec1);font-weight:900}.ec-table{overflow:hidden;border:1px solid var(--line);border-radius:13px;margin-top:10px}.ec-row{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(6,25px);gap:4px;align-items:center;padding:8px 5px;border-bottom:1px solid var(--line);font-size:10px;text-align:center}.ec-row:last-child{border:0}.ec-th{color:var(--mut);font-weight:800;background:var(--secbg)}.ec-row .ec-name{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.ec-qualified{background:#1d8b4b18}.ec-timer{font-size:27px;font-weight:900;color:var(--acc);direction:ltr}.ec-choice{width:100%;text-align:right;margin:6px 0;padding:12px!important;min-height:46px}.ec-choice:disabled{opacity:.65}.ec-jokers{display:flex;gap:7px}.ec-jokers button{flex:1;font-size:11px}.ec-score{font-size:32px;font-weight:900;direction:ltr}.ec-groups{display:grid;gap:10px}.ec-match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid var(--line);font-size:12px}.ec-medal{font-size:42px}.ec-muted{font-size:11px;color:var(--mut)}</style>';
+ const css='<style>.ec-badge{width:30px;height:30px;display:inline-grid;place-items:center;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--ec1),var(--ec2));color:var(--ec2);border:1px solid var(--ec1);font-weight:900}.ec-table{overflow:hidden;border:1px solid var(--line);border-radius:13px;margin-top:10px}.ec-row{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(5,25px);gap:4px;align-items:center;padding:8px 5px;border-bottom:1px solid var(--line);font-size:10px;text-align:center}.ec-row:last-child{border:0}.ec-th{color:var(--mut);font-weight:800;background:var(--secbg)}.ec-row .ec-name{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.ec-qualified{background:#1d8b4b18}.ec-timer{font-size:27px;font-weight:900;color:var(--acc);direction:ltr}.ec-choice{width:100%;text-align:right;margin:6px 0;padding:12px!important;min-height:46px}.ec-choice:disabled{opacity:.65}.ec-jokers{display:flex;gap:7px}.ec-jokers button{flex:1;font-size:11px}.ec-score{font-size:32px;font-weight:900;direction:ltr}.ec-groups{display:grid;gap:10px}.ec-match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid var(--line);font-size:12px}.ec-medal{font-size:42px}.ec-muted{font-size:11px;color:var(--mut)}</style>';
  const head='<main class="coach-screen">'+css+'<div class="coach-head"><button class="sec" id="ecExit">رجوع</button><span class="pill">EGYPT CUP • 2026</span></div>';
  const back=()=>{coachEgyptCupPersist();coachRun={phase:'setup',careerMatch:false,formation:'4231',tactic:'balanced'};coachRender()};
  if(r.phase==='match'){
   const m=r.match,q=m.questions[m.questionIndex],seconds=m.timeLimit,choices=keeperShuffle([q.a,...q.w]),left=m.timeLeft==null?seconds:m.timeLeft;
-  shell(head+'<section class="coach-hero"><div class="mini">مباراة كأس مصر • '+coachEscape(({groups:'دور المجموعات',r16:'دور الـ16',qf:'ربع النهائي',sf:'نصف النهائي',final:'النهائي',third:'تحديد المركز الثالث'})[m.stage]||'مباراة')+'</div><h2>'+coachEscape(r.club)+' × '+coachEscape(m.opponent)+'</h2><div class="coach-stats"><div><b>'+(m.correct||0)+'</b><small>إجابات صحيحة</small></div><div><b>'+(m.questionIndex+1)+'/5</b><small>الأسئلة</small></div><div><b>'+m.timeLimit+'ث</b><small>الوقت</small></div></div></section><section class="coach-panel"><div style="display:flex;justify-content:space-between;align-items:center"><b>السؤال '+(m.questionIndex+1)+'</b><span class="ec-timer" id="ecTimer">'+left+'s</span></div><div class="bar"><i id="ecTimeBar" style="width:'+Math.max(0,left/seconds*100)+'%"></i></div><h3 style="line-height:1.7;margin:14px 0">'+coachEscape(q.q)+'</h3><div id="ecChoices">'+choices.map((a,i)=>'<button class="sec ec-choice" data-ec-answer="'+i+'">'+coachEscape(a)+'</button>').join('')+'</div><div class="ec-jokers"><button class="sec" id="ecFifty" '+(r.jokers.fifty?'disabled':'')+'>🃏 حذف إجابتين</button><button class="sec" id="ecFreeze" '+(r.jokers.freeze?'disabled':'')+'>⏸️ تجميد +3 ث</button></div><p class="ec-muted">كل إجابة صحيحة تقرّب فريقك من التسجيل. الجوكران يُستخدمان مرة واحدة في البطولة.</p></section></main>',false);
-  const answer=(choice,ok)=>{if(coachEgyptCupTimer){clearInterval(coachEgyptCupTimer);coachEgyptCupTimer=null}m.answers.push({question:q.q,selected:choice||'انتهى الوقت',correct:!!ok});if(ok)m.correct++;m.questionIndex++;m.timeLeft=null;coachEgyptCupPersist();if(m.questionIndex>=5){m.score=Math.round(m.correct*.6);m.opponentScore=coachEgyptCupRandomKnockScore({name:m.opponent},m.stage);if(m.stage!=='groups'&&m.score===m.opponentScore){m.penalty=true;m.questionIndex=5;r.phase='penalty';coachEgyptCupPersist();coachEgyptCupRender();return}coachEgyptCupShowMatchResult()}else coachEgyptCupRender()};
+  shell(head+'<section class="coach-hero"><div class="mini">مباراة كأس مصر • '+coachEscape(({groups:'دور المجموعات',r16:'دور الـ16',qf:'ربع النهائي',sf:'نصف النهائي',final:'النهائي',third:'تحديد المركز الثالث'})[m.stage]||'مباراة')+'</div><h2>'+coachEscape(r.club)+' × '+coachEscape(m.opponent)+'</h2><div class="coach-stats"><div><b>'+(m.correct||0)+'</b><small>إجابات صحيحة</small></div><div><b>'+(m.questionIndex+1)+'/5</b><small>الأسئلة</small></div><div><b>'+m.timeLimit+'ث</b><small>الوقت</small></div></div></section><section class="coach-panel"><div style="display:flex;justify-content:space-between;align-items:center"><b>السؤال '+(m.questionIndex+1)+'</b><span class="ec-timer" id="ecTimer">'+left+'s</span></div><div class="bar"><i id="ecTimeBar" style="width:'+Math.max(0,left/seconds*100)+'%"></i></div><h3 style="line-height:1.7;margin:14px 0">'+coachEscape(q.q)+'</h3><div id="ecChoices">'+choices.map((a,i)=>'<button class="sec ec-choice" data-ec-answer="'+i+'">'+coachEscape(a)+'</button>').join('')+'</div><div class="ec-jokers"><button class="sec" id="ecFifty" '+(r.jokers.fifty?'disabled':'')+'>🃏 حذف إجابتين</button><button class="sec" id="ecFreeze" '+(r.jokers.freeze?'disabled':'')+'>⏸️ إيقاف الوقت 3 ثوانٍ</button></div><p class="ec-muted">كل إجابة صحيحة تقرّب فريقك من التسجيل. الجوكران يُستخدمان مرة واحدة في البطولة.</p></section></main>',false);
+  const answer=(choice,ok)=>{if(coachEgyptCupTimer){clearInterval(coachEgyptCupTimer);coachEgyptCupTimer=null}m.answers.push({question:q.q,selected:choice||'انتهى الوقت',correct:!!ok});if(ok)m.correct++;m.questionIndex++;m.timeLeft=null;coachEgyptCupPersist();if(m.questionIndex>=5){coachEgyptCupShowMatchResult()}else coachEgyptCupRender()};
   app.querySelectorAll('[data-ec-answer]').forEach(b=>b.onclick=()=>{const choice=choices[Number(b.dataset.ecAnswer)];answer(choice,choice===q.a)});
   const fifty=$('#ecFifty');if(fifty)fifty.onclick=()=>{if(r.jokers.fifty)return;r.jokers.fifty=true;const wrong=Array.from(app.querySelectorAll('[data-ec-answer]')).filter(b=>b.textContent.trim()!==q.a).slice(0,2);wrong.forEach(b=>{b.disabled=true;b.style.opacity='.22'});coachEgyptCupPersist()};
-  const freeze=$('#ecFreeze');if(freeze)freeze.onclick=()=>{if(r.jokers.freeze)return;r.jokers.freeze=true;m.timeLeft=Math.min(seconds+3,(m.timeLeft==null?seconds:m.timeLeft)+3);const el=$('#ecTimer');if(el)el.textContent=m.timeLeft+'s';coachEgyptCupPersist()};
+  const freeze=$('#ecFreeze');if(freeze)freeze.onclick=()=>{if(r.jokers.freeze)return;r.jokers.freeze=true;coachEgyptCupFreezeUntil=Date.now()+3000;coachEgyptCupPersist()};
   m.timeLeft=left;
-  coachEgyptCupTimer=setInterval(()=>{m.timeLeft=Math.max(0,(Number(m.timeLeft)||0)-1);const el=$('#ecTimer'),bar=$('#ecTimeBar');if(el)el.textContent=m.timeLeft+'s';if(bar)bar.style.width=(m.timeLeft/seconds*100)+'%';if(m.timeLeft<=0)answer('',false)},1000);
+  coachEgyptCupTimer=setInterval(()=>{if(Date.now()<coachEgyptCupFreezeUntil)return;m.timeLeft=Math.max(0,(Number(m.timeLeft)||0)-1);const el=$('#ecTimer'),bar=$('#ecTimeBar');if(el)el.textContent=m.timeLeft+'s';if(bar)bar.style.width=(m.timeLeft/seconds*100)+'%';if(m.timeLeft<=0)answer('',false)},1000);
  }else if(r.phase==='penalty'){
   const q=coachEgyptCupQuestions(r.match.stage)[0],choices=keeperShuffle([q.a,...q.w]);
   shell(head+'<section class="coach-hero"><div class="ec-medal">🥅</div><h2>ركلات الترجيح</h2><p>سؤال فاصل سريع لحسم المباراة.</p><div class="ec-timer" id="ecPenaltyTimer">6s</div></section><section class="coach-panel"><h3>'+coachEscape(q.q)+'</h3>'+choices.map((a,i)=>'<button class="sec ec-choice" data-ec-pen="'+i+'">'+coachEscape(a)+'</button>').join('')+'</section></main>',false);
@@ -2197,14 +2197,14 @@ function coachEgyptCupRender(){
   $('#ecNew').onclick=()=>coachEgyptCupNew();$('#ecBack').onclick=back;
  }else if(r.phase==='waiting-final'){
   shell(head+'<section class="coach-hero"><div class="ec-medal">🏆</div><h2>وصلت إلى النهائي!</h2><p>استعد للمباراة النهائية على كأس مصر.</p><button class="play" id="ecPlayFinal">خوض النهائي</button></section></main>',false);
-  $('#ecPlayFinal').onclick=()=>coachEgyptCupStartMatch(r.roundMatches.find(m=>m.winner!==r.club)?.winner||'المتأهل الآخر','final');
+  $('#ecPlayFinal').onclick=()=>coachEgyptCupStartMatch(r.roundMatches.find(m=>m.played&&m.winner!==r.club)?.winner||'المتأهل الآخر','final');
  }
  const exit=$('#ecExit');if(exit)exit.onclick=back;
 }
 function coachEgyptCupShowMatchResult(penaltyWon){
  const r=coachEgyptCupStore().active,m=r.match;
- let won=m.score!=null?m.score.split(' - ')[0]>m.score.split(' - ')[1]:false;
- if(m.stage!=='groups'&&m.score!=null&&m.score.split(' - ')[0]===m.score.split(' - ')[1])won=!!penaltyWon;
+ let won=false;
+ if(m.score!=null){const parts=String(m.score).match(/(\d+)\s*-\s*(\d+)/);if(parts){const pg=Number(parts[1]),og=Number(parts[2]);won=pg>og;if(m.stage!=='groups'&&pg===og)won=!!penaltyWon}}
  if(m.stage==='groups'&&m.score==null){
   const club=coachEgyptCupTeam(r.groups[0].teams[0].id),f=coachEgyptCupGroup(0).fixtures.find(x=>x.id===m.fixtureId),opp=coachEgyptCupTeam(f.home===club.id?f.away:f.home);
   const playerGoals=Math.max(0,Math.min(4,Math.round(m.correct*.6))),opponentGoals=coachEgyptCupRandomKnockScore(opp,'groups');
@@ -2213,7 +2213,7 @@ function coachEgyptCupShowMatchResult(penaltyWon){
  }else if(m.stage!=='groups'&&m.score==null){
   const playerGoals=Math.max(0,Math.min(4,Math.round(m.correct*.6))),opponentGoals=coachEgyptCupRandomKnockScore({name:m.opponent},m.stage);
   m.score=playerGoals+' - '+opponentGoals;m.playerGoals=playerGoals;m.opponentGoals=opponentGoals;
-  if(playerGoals===opponentGoals){m.penalty=true;m.score+=' (ترجيح)';won=!!penaltyWon}else won=playerGoals>opponentGoals;
+  if(playerGoals===opponentGoals){m.penalty=true;m.score+=' (ترجيح)';if(penaltyWon===undefined){r.phase='penalty';coachEgyptCupPersist();coachEgyptCupRender();return}won=!!penaltyWon}else won=playerGoals>opponentGoals;
  }
  if(m.stage==='groups')m.summary='سجل فريقك '+m.playerGoals+' أهداف، وسجل المنافس '+m.opponentGoals+'.';
  else m.summary=(won?'تأهلت إلى المرحلة التالية.':'لم يحالفك التوفيق في هذه المواجهة.')+(m.penalty?' حُسمت بركلات الترجيح.':'');
@@ -2221,6 +2221,11 @@ function coachEgyptCupShowMatchResult(penaltyWon){
 }
 function coachEgyptCupCommitMatch(){
  const r=coachEgyptCupStore().active,m=r.match,won=!!m.won;
+ if(m.stage==='final'||m.stage==='third'){
+  if(m.stage==='final'){r.placement=won?1:2;r.medal=won?'المركز الأول 🥇':'المركز الثاني 🥈'}
+  else{r.placement=won?3:4;r.medal=won?'المركز الثالث 🥉':'المركز الرابع'}
+  r.phase='finished';r.finalScore=m.score;coachEgyptCupPersist();coachEgyptCupRender();return;
+ }
  if(m.stage==='groups'){
   const g=coachEgyptCupGroup(0),f=g.fixtures.find(x=>x.id===m.fixtureId),club=coachEgyptCupTeam(g.teams[0].id),opp=coachEgyptCupTeam(f.home===club.id?f.away:f.home);
   coachEgyptCupApplyScore(f.home===club.id?club:opp,f.home===club.id?opp:club,m.homeScore,m.awayScore,f);
@@ -2256,7 +2261,7 @@ function coachManagementDetailAction(act){
  else if(act==='presschoices'){const choices=[['نثق في اللاعبين ونعمل على التحسن.',5,2,1],['هدفنا الفوز وإسعاد الجماهير.',2,6,2],['المسؤولية علينا وسنتحمل الضغط.',3,3,4]],q=choices[m.pressChoice%3];m.pressChoice=(m.pressChoice||0)+1;m.pressCount++;m.morale=Math.min(100,m.morale+q[1]);m.fanTrust=Math.min(100,m.fanTrust+q[2]);m.reputation+=q[3];msg='تم اعتماد التصريح الإعلامي: '+q[0]}
  else if(act==='simulation'){const strength=m.attack*2+m.defence*2+m.fitness+m.morale/20+Math.random()*8, gf=Math.max(0,Math.min(5,Math.floor(strength/7))),ga=Math.max(0,Math.min(4,Math.floor((14+m.defence*1.5+Math.random()*10-strength)/8))),result=gf>ga?'فوز':gf===ga?'تعادل':'خسارة',match={at:new Date().toISOString(),score:gf+' - '+ga,result,formation:r.formation,tactic:m.tacticalStyle,club:coachIdentitySnapshot()};m.matchHistory.unshift(match);m.matchHistory=m.matchHistory.slice(0,20);m.reputation=Math.max(0,m.reputation+(result==='فوز'?8:result==='تعادل'?3:-3));msg='نتيجة المحاكاة: '+result+' '+match.score}
  else if(act==='seasonEvent'){msg=coachSeasonEvent(m)}
- else if(act==='cups'){coachEgyptCupNew();return}
+ else if(act==='cups'){const ec=coachEgyptCupStore().active;if(ec&&ec.phase!=='finished'&&ec.phase!=='eliminated')coachEgyptCupRender();else coachEgyptCupNew();return}
  save();toast(msg||'تم تحديث بيانات المسيرة');coachPersist();coachRender();
 }
 
