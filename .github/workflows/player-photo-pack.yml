@@ -1,0 +1,32 @@
+name: Build LEGEND 27 player photo candidates
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/player-photo-list.txt"
+      - "scripts/build_player_photo_pack.py"
+      - ".github/workflows/player-photo-pack.yml"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build license-audited candidate pack
+        run: python scripts/build_player_photo_pack.py
+      - name: Upload ZIP and review manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: LEGEND27_Player_Photo_Candidates
+          path: |
+            LEGEND27_Player_Photo_Candidates.zip
+            PHOTO_SOURCES_AND_REVIEW.csv
+            PHOTO_PACK_REVIEW_README.txt
+          if-no-files-found: error
+          retention-days: 30
