@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install image processing library
+        run: python -m pip install --no-cache-dir Pillow
       - name: Build license-audited candidate pack
         run: python scripts/build_player_photo_pack.py
       - name: Upload ZIP and review manifest
