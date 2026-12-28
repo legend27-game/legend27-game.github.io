@@ -90,7 +90,7 @@ def download(url, path):
 players = []
 for line in LIST.read_text(encoding="utf-8-sig").splitlines():
     if line.strip():
-        parts = line.split("\\t", 1)
+        parts = line.split(chr(9), 1)
         if len(parts) != 2: raise SystemExit("Each player row must contain Arabic and English names separated by TAB")
         players.append((parts[0].strip(), parts[1].strip()))
 if len(players) != 111:
