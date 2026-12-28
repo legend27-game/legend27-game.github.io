@@ -68,6 +68,23 @@ def get_wikidata_images(players):
         result.setdefault(label, filename)
     return result
 
+def commons_search_for_player(english_name):
+    params = {
+        "action": "query", "format": "json", "list": "search",
+        "srnamespace": 6, "srlimit": 8,
+        "srsearch": 'intitle:"' + english_name.replace('"', '') + '"'
+    }
+    data = request_json(api_url(COMMONS, params))
+    wanted = re.sub(r"[^a-z0-9]+", "", english_name.lower())
+    matches = []
+    for item in data.get("query", {}).get("search", []):
+        title = item.get("title", "").removeprefix("File:")
+        norm = re.sub(r"[^a-z0-9]+", "", title.lower())
+        if wanted and wanted in norm:
+            matches.append(title.replace("_", " "))
+    time.sleep(1.5)
+    return matches[0] if matches else None
+
 def commons_metadata(filenames):
     result = {}
     for start in range(0, len(filenames), 35):
@@ -120,6 +137,16 @@ players = load_players()
 rows = []
 try:
     wikidata = get_wikidata_images(players)
+    missing = [(ar, en) for ar, en in players if en not in wikidata]
+    for index, (ar, en) in enumerate(missing, 1):
+        try:
+            candidate = commons_search_for_player(en)
+            if candidate:
+                wikidata[en] = candidate
+            status = "found" if candidate else "not found"
+            print("[fallback {}/{}] {}: {}".format(index, len(missing), ar, status), flush=True)
+        except Exception as search_error:
+            print("[fallback {}/{}] {}: {}".format(index, len(missing), ar, search_error), flush=True)
     filenames = sorted(set(wikidata.values()))
     metadata = commons_metadata(filenames)
 except Exception as exc:
