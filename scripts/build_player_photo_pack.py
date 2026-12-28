@@ -31,7 +31,7 @@ def safe_name(s):
     return s + ".jpg"
 
 def search_entity(name):
-    data = get_json(api_url(API, {"action":"wbsearchentities","search":name,"language":"en","uselang":"en","format":"json","limit":8}))
+    data = get_json(api_url(API, {"action":"wbsearchentities","search":name,"language":"ar","uselang":"ar","format":"json","limit":8}))
     hits = data.get("search", [])
     # Prefer exact/near-exact label matches; otherwise first result is not trusted.
     norm = lambda x: re.sub(r"[^a-z0-9]+", "", (x or "").lower())
